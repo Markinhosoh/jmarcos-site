@@ -7,6 +7,7 @@
     const app=firebase.initializeApp(cfg);
     const auth=firebase.auth(),fs=firebase.firestore();
     if(cfg.emulator){auth.useEmulator('http://127.0.0.1:9099',{disableWarnings:true});fs.useEmulator('127.0.0.1',8080)} // só para testes locais
+    if(!cfg.emulator)fs.enablePersistence({synchronizeTabs:true}).catch(()=>{}); // cópia no celular: abre na hora
     const now=()=>new Date().toISOString();
     const docId=(t,o)=>t==='rep_membros'?String(o.email).toLowerCase():null;
     const wrap=p=>p.then(data=>({data,error:null}),error=>({data:null,error}));
@@ -30,12 +31,18 @@
         if(id){const d=await col.doc(String(id[2])).get();return d.exists?[{...d.data(),id:d.id,_ref:d.ref}]:[]}
         if(this.t==='rep_membros'){const em=this.f.find(f=>f[0]==='=='&&f[1]==='email');
           if(em){const d=await col.doc(String(em[2]).toLowerCase()).get();return d.exists?[{...d.data(),id:d.id,_ref:d.ref}]:[]}}
-        // Igualdades e um intervalo vão para o servidor; "in" e ordenação ficam no aparelho (dispensa índices).
-        let q=col;const eqs=this.f.filter(f=>f[0]==='=='),rng=this.f.filter(f=>f[0]==='>=');
-        if(rng.length&&eqs.length)eqs.forEach(f=>{});
+        const s=await this.query().get();
+        return this.post(s);
+      }
+      // Igualdades e um intervalo vão para o servidor; "in" e ordenação ficam no aparelho (dispensa índices).
+      query(){
+        let q=fs.collection(this.t);const eqs=this.f.filter(f=>f[0]==='=='),rng=this.f.filter(f=>f[0]==='>=');
         if(rng.length&&!eqs.length)q=q.where(rng[0][1],'>=',rng[0][2]);
         eqs.forEach(f=>q=q.where(f[1],'==',f[2]));
-        const s=await q.get();
+        return q;
+      }
+      post(s){
+        const eqs=this.f.filter(f=>f[0]==='==');
         let out=s.docs.map(d=>({...d.data(),id:d.id,_ref:d.ref}));
         this.f.forEach(([op,k,v])=>{
           if(op==='in')out=out.filter(r=>v.includes(r[k]));
@@ -44,6 +51,8 @@
         if(this.o){const[k,asc]=this.o;out.sort((x,y)=>{const a=x[k]??'',b=y[k]??'';return(a<b?-1:a>b?1:0)*(asc?1:-1)})}
         return out;
       }
+      // Fica escutando: o aparelho guarda uma cópia e avisa na hora quando algo muda.
+      ouvir(cb){return this.query().onSnapshot(s=>cb(this.post(s).map(this.clean)),e=>console.error(e))}
       clean(r){const{_ref,...x}=r;return x}
       async run(){
         if(this.op==='select'){const r=(await this.docs()).map(this.clean);return this.one?(r[0]||null):r}
@@ -96,6 +105,11 @@
         });
         await b.commit();return true;
       },
+      novoId:t=>fs.collection(t).doc().id,
+      // Várias gravações de uma vez. Aparecem na tela na hora; o envio ao servidor segue por trás (e espera a internet voltar, se cair).
+      lote(ops){const b=fs.batch(),t=now();
+        ops.forEach(([op,col,id,d])=>{const ref=fs.collection(col).doc(id);if(op==='set')b.set(ref,{...d,criado_em:d.criado_em||t});else b.update(ref,d)});
+        return b.commit()},
       async excluir(t,id){try{await fs.collection(t).doc(id).delete();return{error:null}}catch(error){return{error}}},
       auth:{
         getSession:()=>new Promise(res=>{const off=auth.onAuthStateChanged(u=>{off();res({data:{session:u?{user:norm(u)}:null}})})}),

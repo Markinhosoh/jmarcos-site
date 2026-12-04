@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{--bg:#0b0a08;--card:#16140f;--card2:#1f1c15;--line:#2e2a20;--ink:#f2ead8;--mute:#a89f8a;--gold:#c9a45c;--gold2:#e6c886;--ok:#7fb48a;--late:#f0a77c;--lateb:#3a2015}
 *{box-sizing:border-box;min-width:0}
@@ -285,11 +285,11 @@ async function boot(){
 }
 async function entrou(u){
   user=u;
-  try{await sb.rpc('rep_bootstrap')}catch(e){}
+  if(!localStorage.getItem('jm_carga')){try{await sb.rpc('rep_bootstrap')}catch(e){}}
   const r=await sb.from('rep_membros').select('*').eq('email',u.email).maybeSingle();
   if(!r.data||!r.data.ativo){show('semAcesso');$('#semAcessoTx').textContent=`Sua conta (${u.email}) foi criada. Peça ao JMarcos para liberar este e-mail na equipe do app.`;return}
   me=r.data;$('#meNome').textContent=me.nome||me.email;
-  if(isAdmin()){try{const d=await fetch('seed.json').then(x=>x.json());if(await sb.carregaInicial(d))toast('Dados iniciais carregados: mensagens, dicas e 17 óticas.')}catch(e){console.error(e)}}
+  if(isAdmin()&&!localStorage.getItem('jm_carga')){try{const d=await fetch('seed.json').then(x=>x.json());if(await sb.carregaInicial(d))toast('Dados iniciais carregados: mensagens, dicas e 17 óticas.');localStorage.setItem('jm_carga','1')}catch(e){console.error(e)}}
   show('appView');await carregar();
 }
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();$('#lErr').textContent='';
@@ -306,20 +306,29 @@ $('#bEsqueci').onclick=async()=>{const email=$('#lEmail').value.trim();if(!email
   const r=await sb.auth.resetPassword(email);$('#lErr').textContent=r.error?'Não deu: '+r.error.message:'Enviamos um link para trocar a senha no seu e-mail.'};
 
 /* ================= dados ================= */
-async function carregar(){
-  const[a,b,c,d,e,f]=await Promise.all([
-    sb.from('rep_oticas').select('*').order('nome'),
-    sb.from('rep_alertas').select('*').eq('feito',false).order('data'),
-    sb.from('rep_mensagens').select('*'),
-    sb.from('rep_dicas').select('*').order('ordem'),
-    sb.from('rep_membros').select('*').order('nome'),
-    sb.from('rep_alertas').select('*').gte('data',add(-1,weekStart())).order('data')
-  ]);
-  oticas=a.data||[];alertas=b.data||[];msgs={};(c.data||[]).forEach(m=>msgs[m.codigo]=m);dicas=d.data||[];membros=e.data||[];
-  semana=f.data||[];
-  render();
+/* Os dados ficam "escutados": o celular guarda uma cópia, abre na hora e
+   atualiza sozinho quando alguém da equipe muda algo. */
+let ouvindo=null,semanaDe='';
+function carregar(){
+  if(ouvindo&&semanaDe===weekStart()+today())return ouvindo;
+  if(ouvindo&&ouvindo.parar)ouvindo.parar();
+  semanaDe=weekStart()+today();
+  let falta=7,pronto;const p=new Promise(r=>pronto=r);let t=null;
+  const tela=()=>{clearTimeout(t);t=setTimeout(render,30)};
+  const um=fn=>{let primeiro=true;return d=>{fn(d);if(primeiro){primeiro=false;if(--falta===0)pronto()}tela()}};
+  const offs=[
+    sb.from('rep_oticas').select('*').order('nome').ouvir(um(d=>oticas=d)),
+    sb.from('rep_alertas').select('*').eq('feito',false).order('data').ouvir(um(d=>alertas=d)),
+    sb.from('rep_mensagens').select('*').ouvir(um(d=>{msgs={};d.forEach(m=>msgs[m.codigo]=m)})),
+    sb.from('rep_dicas').select('*').order('ordem').ouvir(um(d=>dicas=d)),
+    sb.from('rep_membros').select('*').order('nome').ouvir(um(d=>membros=d)),
+    sb.from('rep_alertas').select('*').gte('data',add(-1,weekStart())).order('data').ouvir(um(d=>semana=d)),
+    sb.from('rep_registros').select('*').eq('rep_email',me.email).eq('dia',today()).ouvir(um(d=>hojeRegs=d))
+  ];
+  ouvindo=p;ouvindo.parar=()=>offs.forEach(f=>f());
+  return p;
 }
-let semana=[];
+let semana=[],hojeRegs=[];
 
 function fill(txt,o,extra){
   const mes=extra&&extra.mes?MESES[+extra.mes.split('-')[1]-1]:'';
@@ -414,15 +423,19 @@ function showMsg(id){
 }
 function mesesOpts(){const d=new Date();let h='';for(let i=1;i<=12;i++){const x=new Date(d.getFullYear(),d.getMonth()+i,1);h+=`<option value="${x.getFullYear()}-${pad(x.getMonth()+1)}">${MESES[x.getMonth()]} ${x.getFullYear()}</option>`}return h}
 /* grava o contato, fecha o alerta da vez e agenda os próximos */
-async function salvarContato(o,ctx,canal,res,nota,ex){
-  const oid=o.id;const novos=proximos(res,ctx,ex);
-  const reg={otica_id:oid,canal,resultado:res,nota:nota||RES[res].t,rep_email:me.email,alerta_tipo:ctx?ctx.tipo:null,dia:today()};
-  let r=await sb.from('rep_registros').insert(reg);if(r.error)throw r.error;
-  if(ctx){r=await sb.from('rep_alertas').update({feito:true,feito_em:today(),resultado:res,feito_por:me.email}).eq('id',ctx.id);if(r.error)throw r.error}
-  if(res==='vendeu'||res==='reposicao'||res==='agoranao'||res==='mes'){r=await sb.from('rep_alertas').update({feito:true,feito_em:today(),resultado:'substituido'}).eq('otica_id',oid).eq('feito',false).in('tipo',['catalogo3','catalogo7','catalogo15','pensar','novidades','pos20','pos40','pos60','mes','abertura','tarefa']);if(r.error)throw r.error}
-  if(novos.length){r=await sb.from('rep_alertas').insert(novos.map(n=>({otica_id:oid,tipo:n.tipo,data:n.data,base:n.base||null,nota:n.nota||(res==='conversa'||res==='outro'?ex.oque:null)||null,rep_email:o.rep_email||me.email})));if(r.error)throw r.error}
+function salvarContato(o,ctx,canal,res,nota,ex,antes=[]){
+  const oid=o.id;const novos=proximos(res,ctx,ex);const H=today();
+  const ops=[...antes];
+  ops.push(['set','rep_registros',sb.novoId('rep_registros'),{otica_id:oid,canal,resultado:res,nota:nota||RES[res].t,rep_email:me.email,alerta_tipo:ctx?ctx.tipo:null,dia:H}]);
+  if(ctx)ops.push(['update','rep_alertas',ctx.id,{feito:true,feito_em:H,resultado:res,feito_por:me.email}]);
+  if(['vendeu','reposicao','agoranao','mes'].includes(res)){
+    const tipos=['catalogo3','catalogo7','catalogo15','pensar','novidades','pos20','pos40','pos60','mes','abertura','tarefa'];
+    alertas.filter(a=>a.otica_id===oid&&!a.feito&&tipos.includes(a.tipo)&&(!ctx||a.id!==ctx.id)).forEach(a=>ops.push(['update','rep_alertas',a.id,{feito:true,feito_em:H,resultado:'substituido'}]));
+  }
+  novos.forEach(n=>ops.push(['set','rep_alertas',sb.novoId('rep_alertas'),{otica_id:oid,tipo:n.tipo,data:n.data,base:n.base||null,nota:n.nota||(res==='conversa'||res==='outro'?ex.oque:null)||null,feito:false,feito_em:null,resultado:null,rep_email:o.rep_email||me.email}]));
   const st=RES[res].st;const upd={ultima_nota:nota||RES[res].t,atualizado_em:new Date().toISOString()};if(st)upd.status=st;
-  r=await sb.from('rep_oticas').update(upd).eq('id',oid);if(r.error)throw r.error;
+  if(antes.some(x=>x[2]===oid))Object.assign(antes.find(x=>x[2]===oid)[3],upd);else ops.push(['update','rep_oticas',oid,upd]);
+  sb.lote(ops).catch(e=>{console.error(e);toast('⚠️ Não consegui salvar o último contato. Confira a internet e lance de novo.')});
   return novos;
 }
 function registrar(oid,alertaId){
@@ -448,7 +461,7 @@ function registrar(oid,alertaId){
     $('#rExtra').innerHTML=h;panel.querySelectorAll('#rExtra input,#rExtra select').forEach(x=>x.addEventListener('input',prev));prev()});
   $('#rOk').onclick=async()=>{
     $('#rOk').disabled=true;const nota=$('#rNota').value.trim();
-    try{const novos=await salvarContato(o,ctx,canal,res,nota,extra());
+    try{const novos=salvarContato(o,ctx,canal,res,nota,extra());
       close();toast(novos.length?'Salvo. Próximo retorno: '+br(novos[0].data):'Salvo.');await carregar();
     }catch(e){fail(e);$('#rOk').disabled=false}
   };
@@ -558,12 +571,12 @@ function lInit(){
   $('#lOk').onclick=async()=>{
     const nome=$('#lNome').value.trim();if(!nome||!L.res)return;$('#lOk').disabled=true;
     try{
-      let o=L.otica;const fone=$('#lFone').value.trim();
+      let o=L.otica;const fone=$('#lFone').value.trim();const antes=[];
       if(!o){
-        const r=await sb.from('rep_oticas').insert({nome,contato:$('#lCont').value.trim(),cidade:$('#lCid').value.trim(),fone,origem:L.orig,status:'Novo',rep_email:me.email,criado_por:me.email}).select().single();
-        if(r.error)throw r.error;o=r.data;
-      }else if(fone&&!o.fone){await sb.from('rep_oticas').update({fone}).eq('id',o.id);o={...o,fone}}
-      const novos=await salvarContato(o,lCtx(),L.canal,L.res,$('#lNota').value.trim(),lExtra());
+        const id=sb.novoId('rep_oticas');o={id,nome,contato:$('#lCont').value.trim(),cidade:$('#lCid').value.trim(),fone,origem:L.orig,status:'Novo',rep_email:me.email,criado_por:me.email,criado_em:new Date().toISOString()};
+        const{id:_,...dados}=o;antes.push(['set','rep_oticas',id,dados]);
+      }else if(fone&&!o.fone){antes.push(['update','rep_oticas',o.id,{fone}]);o={...o,fone}}
+      const novos=salvarContato(o,lCtx(),L.canal,L.res,$('#lNota').value.trim(),lExtra(),antes);
       toast(novos.length?'Contato salvo. Próximo retorno: '+br(novos[0].data):'Contato salvo.');
       ['#lNome','#lFone','#lCont','#lCid','#lNota'].forEach(id=>$(id).value='');$('#lExtra').innerHTML='';
       document.querySelectorAll('#lRes .chip').forEach(x=>x.classList.remove('on'));L.res='';L.otica=null;$('#lMatch').innerHTML='';$('#lNovo').hidden=false;
@@ -571,12 +584,11 @@ function lInit(){
     }catch(e){fail(e);$('#lOk').disabled=false}
   };
 }
-async function rLancar(){
+function rLancar(){
   lInit();
   $('#lOticas').innerHTML=oticas.map(o=>`<option value="${esc(o.nome+(o.cidade?' · '+o.cidade:''))}">`).join('');
   lAchar();
-  const r=await sb.from('rep_registros').select('*').eq('rep_email',me.email).eq('dia',today());
-  const hj=(r.data||[]).sort((a,b)=>(b.criado_em||'').localeCompare(a.criado_em||''));
+  const hj=hojeRegs.slice().sort((a,b)=>(b.criado_em||'').localeCompare(a.criado_em||''));
   const CAN={whatsapp:'💬',visita:'🚗',ligacao:'📞'};
   $('#lHoje').innerHTML=hj.length?`<p class="sub">${hj.length} contato${hj.length>1?'s':''} lançado${hj.length>1?'s':''} hoje.</p>`+hj.map(g=>{const o=oti(g.otica_id);return o?`<button class="card" data-ficha="${o.id}" style="width:100%;text-align:left;display:block">
      <div class="row"><b class="sp">${CAN[g.canal]||''} ${esc(o.nome)}</b><span class="tag">${esc((RES[g.resultado]||{}).t||'')}</span></div>
@@ -624,7 +636,7 @@ document.addEventListener('click',async e=>{
 $('#bNova').onclick=nova;$('#bMenu').onclick=menu;
 $('#busca').addEventListener('input',rCli);
 addEventListener('hashchange',render);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me)carregar()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me){carregar();render()}});
 boot();
 }
 </script>
