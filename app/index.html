@@ -101,6 +101,7 @@ table.t td.n,table.t th.n{text-align:right;white-space:nowrap}
     <label class="f" for="lSenha">Senha</label><input type="password" id="lSenha" autocomplete="current-password" required minlength="6">
     <div class="row" style="margin-top:16px"><button class="btn gold sp" type="submit" id="bEntrar">Entrar</button><button class="btn ghost" type="button" id="bCriar">Criar conta</button></div>
     <p class="err" id="lErr"></p>
+    <button class="btn ghost sm" type="button" id="bEsqueci" style="margin-top:10px">Esqueci a senha</button>
   </form>
 </div>
 
@@ -154,7 +155,10 @@ table.t td.n,table.t th.n{text-align:right;white-space:nowrap}
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="panel" id="panel"></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="supabase.js"></script>
+<script src="fb/firebase-app-compat.js"></script>
+<script src="fb/firebase-auth-compat.js"></script>
+<script src="fb/firebase-firestore-compat.js"></script>
+<script src="db.js"></script>
 <script src="config.js"></script>
 <script>
 {
@@ -247,8 +251,8 @@ function fail(e){console.error(e);toast('Não consegui salvar. Confira a interne
 /* ================= login ================= */
 function show(id){['loginView','semAcesso','appView'].forEach(x=>$('#'+x).hidden=x!==id)}
 async function boot(){
-  if(!CFG.url||!CFG.key||!window.supabase){show('loginView');$('#lErr').textContent='App sem configuração do banco de dados.';return}
-  sb=window.supabase.createClient(CFG.url,CFG.key);
+  if(!CFG.apiKey||!window.firebase){show('loginView');$('#lErr').textContent='App sem configuração do banco de dados.';return}
+  sb=window.criarBanco(CFG);
   const{data}=await sb.auth.getSession();
   if(data.session)await entrou(data.session.user);else show('loginView');
 }
@@ -258,6 +262,7 @@ async function entrou(u){
   const r=await sb.from('rep_membros').select('*').eq('email',u.email).maybeSingle();
   if(!r.data||!r.data.ativo){show('semAcesso');$('#semAcessoTx').textContent=`Sua conta (${u.email}) foi criada. Peça ao JMarcos para liberar este e-mail na equipe do app.`;return}
   me=r.data;$('#meNome').textContent=me.nome||me.email;
+  if(isAdmin()){try{const d=await fetch('seed.json').then(x=>x.json());if(await sb.carregaInicial(d))toast('Dados iniciais carregados: mensagens, dicas e 17 óticas.')}catch(e){console.error(e)}}
   show('appView');await carregar();
 }
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();$('#lErr').textContent='';
@@ -267,9 +272,11 @@ $('#bCriar').onclick=async()=>{$('#lErr').textContent='';const email=$('#lEmail'
   if(!email||pw.length<6){$('#lErr').textContent='Preencha o e-mail e uma senha de pelo menos 6 caracteres.';return}
   const{data,error}=await sb.auth.signUp({email,password:pw});
   if(error){$('#lErr').textContent='Não deu para criar: '+error.message;return}
-  if(data.session)entrou(data.user);else $('#lErr').textContent='Conta criada. Confirme pelo link que chegou no seu e-mail e depois entre.'};
+  entrou(data.user)};
 async function sair(){await sb.auth.signOut();location.reload()}
 $('#bSair2').onclick=sair;
+$('#bEsqueci').onclick=async()=>{const email=$('#lEmail').value.trim();if(!email){$('#lErr').textContent='Digite o seu e-mail acima e toque de novo.';return}
+  const r=await sb.auth.resetPassword(email);$('#lErr').textContent=r.error?'Não deu: '+r.error.message:'Enviamos um link para trocar a senha no seu e-mail.'};
 
 /* ================= dados ================= */
 async function carregar(){
@@ -346,13 +353,14 @@ function rCli(){
      <div class="sub">${prox?`Próximo: ${TIPO[prox.tipo].e} ${br(prox.data)}`:'<span style="color:var(--late)">Sem retorno marcado</span>'}</div></button>`}).join(''):'<p class="empty">Nenhuma ótica aqui.</p>';
 }
 function rDicas(){
-  $('#dicasList').innerHTML=(dicas.length?dicas.map(d=>`<details class="tip"><summary>${esc(d.titulo)}</summary><div>${esc(d.texto)}</div></details>`).join(''):'<p class="empty">Sem dicas ainda.</p>')+
+  $('#dicasList').innerHTML=(dicas.length?dicas.map(d=>`<details class="tip"><summary>${esc(d.titulo)}</summary><div>${esc(d.texto)}</div>${isAdmin()?`<button class="btn sm" style="margin-bottom:14px" data-editdica="${esc(d.id)}">Editar</button>`:''}</details>`).join(''):'<p class="empty">Sem dicas ainda.</p>')+
+   (isAdmin()?`<button class="btn ghost wide" style="margin:6px 0 14px" data-editdica="nova">+ Nova dica</button>`:'')+
    `<h2>Mensagens de abertura</h2><p class="sub">São as que o app mostra em cada retorno.${isAdmin()?' Toque para editar.':''}</p>`+
    Object.values(msgs).sort((a,b)=>a.ordem-b.ordem).map(m=>`<details class="tip"><summary>${esc(m.titulo)}</summary><div>${esc(m.texto)}</div>${isAdmin()?`<button class="btn sm" style="margin-bottom:14px" data-editmsg="${esc(m.codigo)}">Editar</button>`:''}</details>`).join('');
 }
 function metas(email){
   const ws=weekStart(),H=today(),we=add(6,ws);
-  const due=semana.filter(a=>a.data>=ws&&a.data<=H&&(!email||a.rep_email===email));
+  const due=semana.filter(a=>a.data>=ws&&a.data<=H&&(a.data<H||a.feito)&&!['substituido','cancelado'].includes(a.resultado)&&(!email||(a.rep_email||a.feito_por)===email));
   const emDia=due.filter(a=>a.feito&&a.feito_em&&a.feito_em<=a.data).length;
   const pros=oticas.filter(o=>['instagram','prospeccao','indicacao'].includes(o.origem)&&o.criado_em&&ymd(new Date(o.criado_em))>=ws&&ymd(new Date(o.criado_em))<=we&&(!email||o.criado_por===email)).length;
   return{due:due.length,emDia,pct:due.length?Math.round(emDia/due.length*100):100,pros,ws,we}
@@ -404,7 +412,7 @@ function registrar(oid,alertaId){
     try{
       const reg={otica_id:oid,canal,resultado:res,nota:nota||RES[res].t,rep_email:me.email,alerta_tipo:ctx?ctx.tipo:null};
       let r=await sb.from('rep_registros').insert(reg);if(r.error)throw r.error;
-      if(ctx){r=await sb.from('rep_alertas').update({feito:true,feito_em:today(),resultado:res}).eq('id',ctx.id);if(r.error)throw r.error}
+      if(ctx){r=await sb.from('rep_alertas').update({feito:true,feito_em:today(),resultado:res,feito_por:me.email}).eq('id',ctx.id);if(r.error)throw r.error}
       if(res==='vendeu'||res==='reposicao'||res==='agoranao'||res==='mes'){r=await sb.from('rep_alertas').update({feito:true,feito_em:today(),resultado:'substituido'}).eq('otica_id',oid).eq('feito',false).in('tipo',['catalogo3','catalogo7','catalogo15','pensar','novidades','pos20','pos40','pos60','mes']);if(r.error)throw r.error}
       if(novos.length){r=await sb.from('rep_alertas').insert(novos.map(n=>({otica_id:oid,tipo:n.tipo,data:n.data,base:n.base||null,nota:n.nota||(res==='conversa'||res==='outro'?ex.oque:null)||null,rep_email:o.rep_email||me.email})));if(r.error)throw r.error}
       const st=RES[res].st;const upd={ultima_nota:nota||RES[res].t,atualizado_em:new Date().toISOString()};if(st)upd.status=st;
@@ -452,6 +460,16 @@ function nova(){
     confirmDup=false;close();toast('Ótica salva. Primeiro contato marcado para hoje.');await carregar()};
 }
 let confirmDup=false;
+function editDica(id){const d=id==='nova'?{titulo:'',texto:'',ordem:(dicas.length?Math.max(...dicas.map(x=>x.ordem||0)):0)+1}:dicas.find(x=>x.id===id);
+  open(`<h3>${id==='nova'?'Nova dica':'Editar dica'}</h3><label class="f" for="dTi">Título (pode começar com emoji)</label><input type="text" id="dTi" value="${esc(d.titulo)}">
+   <label class="f" for="dTx">Texto</label><textarea id="dTx" rows="10">${esc(d.texto)}</textarea>
+   <div class="row" style="margin-top:12px"><button class="btn gold sp" id="dOk">Salvar</button>${id!=='nova'?'<button class="btn ghost" id="dDel">Apagar</button>':''}<button class="btn ghost" data-close>Cancelar</button></div>`);
+  $('#dOk').onclick=async()=>{const titulo=$('#dTi').value.trim(),texto=$('#dTx').value.trim();if(!titulo)return $('#dTi').focus();
+    const r=id==='nova'?await sb.from('rep_dicas').insert({titulo,texto,ordem:d.ordem}):await sb.from('rep_dicas').update({titulo,texto}).eq('id',id);
+    if(r.error)return fail(r.error);close();toast('Dica salva.');await carregar()};
+  if($('#dDel'))$('#dDel').onclick=async()=>{if($('#dDel').dataset.ok!=='1'){$('#dDel').dataset.ok='1';$('#dDel').textContent='Toque de novo para apagar';return}
+    const r=await sb.excluir('rep_dicas',id);if(r.error)return fail(r.error);close();toast('Dica apagada.');await carregar()};
+}
 function editMsg(cod){const m=msgs[cod];
   open(`<h3>Editar mensagem</h3><p class="sub">${esc(m.titulo)}</p><p class="sub">Use [contato], [ótica], [cidade] e [mês]: o app troca pelo nome certo.</p>
    <textarea id="eTx" style="min-height:260px">${esc(m.texto)}</textarea>
@@ -464,8 +482,10 @@ function menu(){
    ${membros.map(m=>`<div class="row" style="margin:8px 0"><span class="sp">${esc(m.nome||'')} <span class="sub">${esc(m.email)} · ${m.papel==='admin'?'admin':'rep'}</span></span>${m.email!==me.email?`<button class="btn sm ghost" data-toggle="${esc(m.email)}">${m.ativo?'Bloquear':'Liberar'}</button>`:''}</div>`).join('')}
    <div class="row"><div class="sp"><label class="f" for="mNome">Nome</label><input type="text" id="mNome"></div><div class="sp"><label class="f" for="mEmail">E-mail</label><input type="email" id="mEmail"></div></div>
    <button class="btn gold wide" style="margin-top:10px" id="mAdd">Adicionar à equipe</button>`:''}
+   <h3 style="margin-top:18px">Trocar senha</h3><div class="row"><input type="password" id="mSenha" class="sp" placeholder="Nova senha (mín. 6)" autocomplete="new-password"><button class="btn sm" id="mSenhaOk">Salvar</button></div>
    <button class="btn wide" style="margin-top:18px" id="bSair">Sair</button>`);
   $('#bSair').onclick=sair;
+  $('#mSenhaOk').onclick=async()=>{const pw=$('#mSenha').value;if(pw.length<6)return toast('A senha precisa de pelo menos 6 caracteres.');const r=await sb.auth.changePassword(pw);toast(r.error?'Não deu: '+r.error.message:'Senha trocada.');if(!r.error)$('#mSenha').value=''};
   if($('#mAdd'))$('#mAdd').onclick=async()=>{const email=$('#mEmail').value.trim().toLowerCase(),nome=$('#mNome').value.trim();if(!email.includes('@'))return toast('Digite um e-mail válido.');
     const r=await sb.from('rep_membros').upsert({email,nome,papel:'rep',ativo:true});if(r.error)return fail(r.error);toast('Adicionado.');await carregar();menu()};
 }
@@ -481,6 +501,7 @@ document.addEventListener('click',async e=>{
   if(d.fs){fS=d.fs;return rCli()}
   if(d.ver){verTodos=d.ver==='1';return rHoje()}
   if(d.editmsg)return editMsg(d.editmsg);
+  if(d.editdica)return editDica(d.editdica);
   if(d.delal){const r=await sb.from('rep_alertas').update({feito:true,feito_em:today(),resultado:'cancelado'}).eq('id',d.delal);if(r.error)return fail(r.error);const a=alertas.find(x=>x.id===d.delal);await carregar();return ficha(a.otica_id)}
   if(d.toggle){const m=membros.find(x=>x.email===d.toggle);const r=await sb.from('rep_membros').update({ativo:!m.ativo}).eq('email',m.email);if(r.error)return fail(r.error);await carregar();return menu()}
 });
