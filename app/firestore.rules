@@ -1,0 +1,39 @@
+rules_version = '2';
+// Regras de acesso do app JMarcos Pai e Filho.
+// Só entra quem o admin liberou na coleção rep_membros (id do documento = e-mail).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function email() { return request.auth.token.email.lower(); }
+    function isAdmin() { return request.auth != null && email() == 'admin@rhluxo.com'; }
+    function membro() { return get(/databases/$(database)/documents/rep_membros/$(email())); }
+    function isMember() {
+      return request.auth != null && (isAdmin() ||
+        (exists(/databases/$(database)/documents/rep_membros/$(email())) && membro().data.ativo == true));
+    }
+
+    match /rep_membros/{id} {
+      allow read: if request.auth != null && (id == email() || isMember());
+      allow write: if isAdmin();
+    }
+    match /rep_oticas/{id} {
+      allow read, create, update: if isMember();
+      allow delete: if isAdmin();
+    }
+    match /rep_alertas/{id} {
+      allow read, create, update: if isMember();
+      allow delete: if isAdmin();
+    }
+    match /rep_registros/{id} {
+      allow read, create: if isMember();
+      allow update, delete: if isAdmin();
+    }
+    match /rep_mensagens/{id} {
+      allow read: if isMember();
+      allow write: if isAdmin();
+    }
+    match /rep_dicas/{id} {
+      allow read: if isMember();
+      allow write: if isAdmin();
+    }
+  }
+}

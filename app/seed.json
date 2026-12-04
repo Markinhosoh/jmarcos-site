@@ -1,0 +1,459 @@
+{
+ "mensagens": [
+  {
+   "codigo": "m1",
+   "titulo": "1 · Ótica nova do Instagram ou Facebook",
+   "texto": "Olá, [contato]!\nAqui é o JMarcos da RH.\nQue bom ter você aqui! 😊\n\nA gente cria coleções exclusivas para óticas, em acetato premium, e ajuda no branding da marca.\nAlém do nosso trabalho de *PRIVATE COLLECTION*, temos também as marcas *SALVATORE*, *RH LUXO* e *RH KIDS*.\n\nPra eu te mostrar o que faz sentido pra sua loja:\n*qual o nome da sua ótica, em que cidade ela fica e qual projeto te interessa para a sua ótica?*",
+   "ordem": 1
+  },
+  {
+   "codigo": "m2",
+   "titulo": "2 · Ótica nova que nós chamamos (prospecção)",
+   "texto": "Olá, [contato]! Aqui é o JMarcos da RH. 👋\nAtendo óticas aí da região de [cidade] com a nossa *PRIVATE COLLECTION*, coleções exclusivas com a marca da própria ótica, e com as marcas *SALVATORE*, *RH LUXO* e *RH KIDS*.\nPosso te mostrar algumas novidades? Hoje o que mais sai na [ótica], grau ou solar?",
+   "ordem": 2
+  },
+  {
+   "codigo": "m3",
+   "titulo": "3 · Cliente antigo da RH Luxo",
+   "texto": "Oi, [contato]! Aqui é o JMarcos da RH. Tudo bem por aí?\nChegaram novidades da *SALVATORE*, *RH LUXO* e *RH KIDS*. E agora também temos a *PRIVATE COLLECTION*, com a marca da própria ótica. ✨\nPosso te mandar o que combina com a vitrine da [ótica]?",
+   "ordem": 3
+  },
+  {
+   "codigo": "m4a",
+   "titulo": "4 · Catálogo sem resposta · 3 dias",
+   "texto": "Oi, [contato]! Conseguiu ver o catálogo que te mandei? Qual modelo chamou mais sua atenção?",
+   "ordem": 4
+  },
+  {
+   "codigo": "m4b",
+   "titulo": "4 · Catálogo sem resposta · 7 dias",
+   "texto": "Oi, [contato]! Separei 3 modelos que estão saindo muito em óticas com o perfil da [ótica]. Posso te mandar? 👓",
+   "ordem": 5
+  },
+  {
+   "codigo": "m4c",
+   "titulo": "4 · Catálogo sem resposta · 15 dias",
+   "texto": "[contato], não quero te incomodar. Vou deixar seu contato separado aqui e te mando as novidades de vez em quando. Quando quiser renovar a vitrine, é só me chamar! 🙂",
+   "ordem": 6
+  },
+  {
+   "codigo": "m5",
+   "titulo": "5 · Retorno no mês combinado",
+   "texto": "Oi, [contato]! Aqui é o JMarcos da RH.\nVocê me pediu pra voltar a falar em [mês], então cá estou. 😊\nComo estão as coisas na [ótica]? Posso te mandar as novidades que chegaram?",
+   "ordem": 7
+  },
+  {
+   "codigo": "m6",
+   "titulo": "6 · Confirmação de visita (véspera)",
+   "texto": "Oi, [contato]! Aqui é o JMarcos da RH.\nConfirmando: amanhã passo na [ótica] com o mostruário. Continua bom pra você o horário combinado?",
+   "ordem": 8
+  },
+  {
+   "codigo": "m7",
+   "titulo": "7 · Pós-venda 20 dias",
+   "texto": "Oi, [contato]! E aí, o que você e os seus clientes acharam da coleção? 😊\nUma dica que funciona muito: deixar as peças mais marcantes na altura dos olhos na vitrine e postar no Instagram. Quer que eu te mande fotos prontas pra postar?",
+   "ordem": 9
+  },
+  {
+   "codigo": "m8",
+   "titulo": "8 · Pós-venda 40 dias",
+   "texto": "Oi, [contato]! Passando pra saber como está indo a coleção na [ótica].\nQuais modelos estão saindo mais? Tem algum parado? Assim eu te ajudo a ajustar.",
+   "ordem": 10
+  },
+  {
+   "codigo": "m9",
+   "titulo": "9 · Pós-venda 60 dias (reposição)",
+   "texto": "Oi, [contato]! Já faz 2 meses que a coleção chegou na [ótica].\nQuer que eu monte a reposição dos modelos que mais venderam e troque os que pararam? Assim a vitrine continua sempre com novidade. ✨",
+   "ordem": 11
+  },
+  {
+   "codigo": "m10",
+   "titulo": "10 · Novidades do mês",
+   "texto": "Oi, [contato]! Tudo bem por aí?\nChegaram modelos novos que lembram o perfil da [ótica]. Posso te mandar 3 fotos, sem compromisso?",
+   "ordem": 12
+  },
+  {
+   "codigo": "mpensar",
+   "titulo": "Extra · Retorno de quem ia pensar (3 dias)",
+   "texto": "Oi, [contato]! Conseguiu pensar sobre a coleção pra [ótica]? Ficou alguma dúvida que eu possa te ajudar? 😊",
+   "ordem": 13
+  }
+ ],
+ "dicas": [
+  {
+   "titulo": "🧭 Como usar o app",
+   "texto": "1. Abra o app de manhã: a aba Hoje mostra os retornos atrasados (em vermelho) e os de hoje.\n2. Toque em 💬 Mensagem, copie e cole no WhatsApp da ótica.\n3. Depois da conversa, toque em ✅ Feito e marque o que aconteceu. O app marca sozinho o próximo retorno.\n4. Ótica nova? Toque em + Nova ótica na aba Óticas. Ela já entra com o primeiro contato para hoje.\n5. Meta da semana: retornos em dia e 10 óticas novas.",
+   "ordem": 1
+  },
+  {
+   "titulo": "⏰ Os prazos dos retornos",
+   "texto": "📒 Catálogo ou preço sem resposta: 3 dias, depois 7, depois 15. Depois disso, novidades 1 vez por mês.\n📅 Pediu outro mês: 1º dia útil do mês pedido.\n🚗 Pediu visita: véspera (confirmar) e no dia.\n🤔 Vai pensar: 3 dias.\n🙅 Agora não: 45 dias.\n🤝 Vendeu: 20 dias (o que achou), 40 dias (como está indo), 60 dias (reposição). Recomeça a cada reposição.",
+   "ordem": 2
+  },
+  {
+   "titulo": "🔍 Perguntas para entender a ótica",
+   "texto": "Uma por mensagem, comentando a resposta antes da próxima:\n1. Qual o nome da ótica e a cidade?\n2. Há quanto tempo a ótica está aberta e quantas lojas vocês têm?\n3. Quem é o cliente que mais compra aí? Qual a faixa de preço da armação que mais sai?\n4. Vocês trabalham mais com grife ou com marcas de distribuidor?\n5. O que mais te incomoda hoje na vitrine: margem baixa, cliente comparando preço na internet ou coleção parecida com a da concorrência?\n6. Já pensou em ter uma coleção que só a sua ótica tem, com uma marca sua?\n7. Se fizer sentido, você pensa em começar quando?\n8. Além de você, mais alguém decide a compra? Sócio, gerente?",
+   "ordem": 3
+  },
+  {
+   "titulo": "📒 Catálogo: como mandar",
+   "texto": "Antes de mandar, pergunte: grau ou solar? Feminino ou masculino?\nMande no máximo 6 a 8 fotos escolhidas pelo perfil da ótica, nunca o catálogo inteiro.\nDepois das fotos, pergunte: \"Quais deles você colocaria na sua vitrine?\"\nUse a tabela do mês quando pedirem preço.",
+   "ordem": 4
+  },
+  {
+   "titulo": "💰 A conta do kit",
+   "texto": "Kit sugerido de 20 peças. Mostre a conta com os valores da tabela do mês: com o markup de 5x (muitas óticas praticam mais), 4 peças vendidas já pagam o kit. As outras 16 são lucro.\nNão tem pedido mínimo: se 20 assustar, ofereça começar com 10 ou 12.\nCondições de pagamento e descontos mudam: confirme com o JMarcos antes de prometer.",
+   "ordem": 5
+  },
+  {
+   "titulo": "🤝 Como fechar",
+   "texto": "Sinais de compra: perguntou prazo, frete ou pagamento, escolheu modelos ou cores.\nFaça pergunta de escolha, nunca \"vai querer?\":\n• \"Começamos com as 20 peças ou prefere 12 pra testar?\"\n• \"Desses que você gostou, separo esses 6 e completo com os mais vendidos?\"\nDepois da pergunta, pare e espere a resposta.\nDados do pedido: razão social e CNPJ, quem recebe e telefone, modelos/cores/quantidades, forma de pagamento. Entrega em 10 a 15 dias no endereço do CNPJ.",
+   "ordem": 6
+  },
+  {
+   "titulo": "🛡️ Respostas às objeções",
+   "texto": "Primeiro: \"Entendo, faz sentido pensar nisso. O que te preocupa mais?\"\n\nEstá caro → Com 4 peças vendidas o kit está pago. Quanto você vende uma armação de acetato aí hoje?\nSem caixa → Não tem pedido mínimo e dá pra parcelar. Quer uma opção de 10 peças?\nVou pensar → O que ficou em dúvida: o valor, os modelos ou como vender?\nVer com o sócio → Preparo um resumo pra você mostrar, ou faço uma chamada com vocês dois.\nCliente quer grife → Grife ele acha em qualquer lugar e compara preço. A sua coleção, só na sua loja.\nE se não vender? → A gente monta pelo seu público e tem refresh para parceiros.\nDefeito → Garantia total de 1 ano a partir da nota de venda ao seu cliente.\nJá tenho representante → Não precisa largar. A gente monta a coleção, cria a marca e pensa a precificação com você. 20+ anos de representação.\nNão sei criar marca → A gente cria junto: nome, história, posts e vitrine.\nDemora? → 10 a 15 dias no endereço do CNPJ.\nVocês existem? → Ofereça chamada de vídeo com o mostruário (no RJ, visita).\nO acetato é bom? → Chapa Mazzucchelli, sem mistura. Ofereça o vídeo das chapas.",
+   "ordem": 7
+  },
+  {
+   "titulo": "⚠️ Só se a ótica perguntar",
+   "texto": "Onde é fabricado? → Na nossa própria fábrica, com chapa de acetato italiana Mazzucchelli, sem mistura. A diferença está no material e no controle de qualidade, por isso a garantia de 1 ano. Se a ótica quiser mais detalhes da origem, explique na conversa do WhatsApp, nunca em post.\nExclusividade na cidade? → Fale com o JMarcos antes de responder.\nNunca dizer que a armação é feita na Itália.",
+   "ordem": 8
+  },
+  {
+   "titulo": "🚗 Visita (só RJ)",
+   "texto": "Antes: leia a última conversa de cada ótica da rota e confirme na véspera.\nLeve: mostruário Private Collection, Salvatore, RH Luxo e RH Kids, e a tabela do mês.\nNa visita: retome o que foi dito da última vez, deixe a ótica escolher as peças, faça a conta com as escolhidas e feche com pergunta de escolha.\nDepois: registre no app antes de ir para a próxima.",
+   "ordem": 9
+  },
+  {
+   "titulo": "⭐ Pós-venda que gera nova venda",
+   "texto": "Peça foto da vitrine montada.\nAos 30 dias, peça um depoimento curto e se pode marcar a ótica no Instagram.\nSempre que a ótica estiver feliz, peça indicação de outra ótica de outra cidade.",
+   "ordem": 10
+  }
+ ],
+ "oticas": [
+  {
+   "nome": "Ótica 4 Kids",
+   "cidade": "Barra",
+   "contato": "Giulia",
+   "origem": "lista",
+   "status": "Catálogo enviado",
+   "ultima_nota": "Quer o catálogo da RH Kids (lista de 04/12)",
+   "alerta": {
+    "tipo": "tarefa",
+    "data": null,
+    "nota": "Mandar o catálogo da RH Kids",
+    "rel": 0
+   },
+   "registro": {
+    "canal": "whatsapp",
+    "resultado": "conversa",
+    "nota": "Quer o catálogo da RH Kids (lista manuscrita de 04/12)"
+   }
+  },
+  {
+   "nome": "Ótica Visual",
+   "cidade": "Volta Redonda",
+   "contato": "Sr. Jorge",
+   "origem": "lista",
+   "status": "Catálogo enviado",
+   "ultima_nota": "Pediu os catálogos (lista de 04/12)",
+   "alerta": {
+    "tipo": "tarefa",
+    "data": null,
+    "nota": "Mandar o catálogo (6 a 8 fotos)",
+    "rel": 0
+   },
+   "registro": {
+    "canal": "whatsapp",
+    "resultado": "conversa",
+    "nota": "Pediu os catálogos (lista manuscrita de 04/12)"
+   }
+  },
+  {
+   "nome": "Ótica Modelo",
+   "cidade": "Barra Mansa",
+   "contato": "Mônica",
+   "origem": "lista",
+   "status": "Catálogo enviado",
+   "ultima_nota": "Pediu os catálogos (lista de 04/12)",
+   "alerta": {
+    "tipo": "tarefa",
+    "data": null,
+    "nota": "Mandar o catálogo (6 a 8 fotos)",
+    "rel": 0
+   },
+   "registro": {
+    "canal": "whatsapp",
+    "resultado": "conversa",
+    "nota": "Pediu os catálogos (lista manuscrita de 04/12)"
+   }
+  },
+  {
+   "nome": "Ótica Avenida",
+   "cidade": "Volta Redonda",
+   "contato": "Thais",
+   "origem": "lista",
+   "status": "Retorno marcado",
+   "ultima_nota": "Pediu para falar em fevereiro (lista de 04/12)",
+   "alerta": {
+    "tipo": "mes",
+    "data": "2027-02-01",
+    "nota": null
+   },
+   "registro": {
+    "canal": "whatsapp",
+    "resultado": "conversa",
+    "nota": "Pediu para falar em fevereiro (lista manuscrita de 04/12)"
+   }
+  },
+  {
+   "nome": "Ótica Esmeralda",
+   "cidade": "Valença",
+   "contato": "Iubety",
+   "origem": "lista",
+   "status": "Retorno marcado",
+   "ultima_nota": "Pediu para voltar em janeiro (lista de 04/12)",
+   "alerta": {
+    "tipo": "mes",
+    "data": "2027-01-04",
+    "nota": null
+   },
+   "registro": {
+    "canal": "whatsapp",
+    "resultado": "conversa",
+    "nota": "Pediu para voltar em janeiro (lista manuscrita de 04/12)"
+   }
+  },
+  {
+   "nome": "Ótica Especialista",
+   "cidade": "Cabo Frio",
+   "contato": "Carlone / Emilinho",
+   "origem": "lista",
+   "status": "Retorno marcado",
+   "ultima_nota": "Pediu para voltar em janeiro (lista de 04/12)",
+   "alerta": {
+    "tipo": "mes",
+    "data": "2027-01-04",
+    "nota": null
+   },
+   "registro": {
+    "canal": "whatsapp",
+    "resultado": "conversa",
+    "nota": "Pediu para voltar em janeiro (lista manuscrita de 04/12)"
+   }
+  },
+  {
+   "nome": "Ótica Lua",
+   "cidade": "Rio das Ostras",
+   "contato": "Yago",
+   "origem": "lista",
+   "status": "Agora não",
+   "ultima_nota": "Disse que agora não (lista de 04/12)",
+   "alerta": {
+    "tipo": "novidades",
+    "data": "2027-01-18",
+    "nota": null
+   },
+   "registro": {
+    "canal": "whatsapp",
+    "resultado": "conversa",
+    "nota": "Disse que agora não (lista manuscrita de 04/12)"
+   }
+  },
+  {
+   "nome": "Ótica Labelle",
+   "cidade": "Rio das Ostras",
+   "contato": null,
+   "origem": "lista",
+   "status": "Catálogo enviado",
+   "ultima_nota": "Pediu os catálogos (lista de 04/12)",
+   "alerta": {
+    "tipo": "tarefa",
+    "data": null,
+    "nota": "Mandar o catálogo e perguntar o nome do contato",
+    "rel": 0
+   },
+   "registro": {
+    "canal": "whatsapp",
+    "resultado": "conversa",
+    "nota": "Pediu os catálogos (lista manuscrita de 04/12)"
+   }
+  },
+  {
+   "nome": "Ótica Conexão",
+   "cidade": "Rio das Ostras",
+   "contato": "Daniele",
+   "origem": "lista",
+   "status": "Vai pensar",
+   "ultima_nota": "Disse que vai ver ainda (lista de 04/12)",
+   "alerta": {
+    "tipo": "pensar",
+    "data": null,
+    "nota": null,
+    "rel": 3
+   },
+   "registro": {
+    "canal": "whatsapp",
+    "resultado": "conversa",
+    "nota": "Disse que vai ver ainda (lista manuscrita de 04/12)"
+   }
+  },
+  {
+   "nome": "Ótica Brasil",
+   "cidade": "Macaé",
+   "contato": "Edna",
+   "origem": "lista",
+   "status": "Catálogo enviado",
+   "ultima_nota": "Pediu os catálogos (lista de 04/12)",
+   "alerta": {
+    "tipo": "tarefa",
+    "data": null,
+    "nota": "Mandar o catálogo (6 a 8 fotos)",
+    "rel": 0
+   },
+   "registro": {
+    "canal": "whatsapp",
+    "resultado": "conversa",
+    "nota": "Pediu os catálogos (lista manuscrita de 04/12)"
+   }
+  },
+  {
+   "nome": "Ótica Visual",
+   "cidade": "Macaé",
+   "contato": "Chiangela",
+   "origem": "lista",
+   "status": "Retorno marcado",
+   "ultima_nota": "Pediu para voltar em janeiro (lista de 04/12)",
+   "alerta": {
+    "tipo": "mes",
+    "data": "2027-01-04",
+    "nota": null
+   },
+   "registro": {
+    "canal": "whatsapp",
+    "resultado": "conversa",
+    "nota": "Pediu para voltar em janeiro (lista manuscrita de 04/12)"
+   }
+  },
+  {
+   "nome": "Ótica On Line",
+   "cidade": "Macaé",
+   "contato": "Márcio",
+   "origem": "lista",
+   "status": "Catálogo enviado",
+   "ultima_nota": "Pediu os catálogos (lista de 04/12)",
+   "alerta": {
+    "tipo": "tarefa",
+    "data": null,
+    "nota": "Mandar o catálogo (6 a 8 fotos)",
+    "rel": 0
+   },
+   "registro": {
+    "canal": "whatsapp",
+    "resultado": "conversa",
+    "nota": "Pediu os catálogos (lista manuscrita de 04/12)"
+   }
+  },
+  {
+   "nome": "Ótica Ver",
+   "cidade": "Natividade",
+   "contato": "Bebel",
+   "origem": "lista",
+   "status": "Agora não",
+   "ultima_nota": "Disse que agora não (lista de 04/12)",
+   "alerta": {
+    "tipo": "novidades",
+    "data": "2027-01-18",
+    "nota": null
+   },
+   "registro": {
+    "canal": "whatsapp",
+    "resultado": "conversa",
+    "nota": "Disse que agora não (lista manuscrita de 04/12)"
+   }
+  },
+  {
+   "nome": "Ótica Mercadão",
+   "cidade": "Itaocara",
+   "contato": "Karol",
+   "origem": "lista",
+   "status": "Catálogo enviado",
+   "ultima_nota": "Pediu preços e catálogos (lista de 04/12)",
+   "alerta": {
+    "tipo": "tarefa",
+    "data": null,
+    "nota": "Mandar catálogo e tabela do mês",
+    "rel": 0
+   },
+   "registro": {
+    "canal": "whatsapp",
+    "resultado": "conversa",
+    "nota": "Pediu preços e catálogos (lista manuscrita de 04/12)"
+   }
+  },
+  {
+   "nome": "Ótica Cambuci",
+   "cidade": "Cambuci",
+   "contato": "Jailson",
+   "origem": "lista",
+   "status": "Agora não",
+   "ultima_nota": "Disse que agora não (lista de 04/12)",
+   "alerta": {
+    "tipo": "novidades",
+    "data": "2027-01-18",
+    "nota": null
+   },
+   "registro": {
+    "canal": "whatsapp",
+    "resultado": "conversa",
+    "nota": "Disse que agora não (lista manuscrita de 04/12)"
+   }
+  },
+  {
+   "nome": "Ótica Centro Ótico",
+   "cidade": null,
+   "contato": "Carlos",
+   "origem": "lista",
+   "status": "Catálogo enviado",
+   "ultima_nota": "Pediu catálogos e preços (lista de 04/12)",
+   "alerta": {
+    "tipo": "tarefa",
+    "data": null,
+    "nota": "Mandar catálogo e tabela, confirmar a cidade",
+    "rel": 0
+   },
+   "registro": {
+    "canal": "whatsapp",
+    "resultado": "conversa",
+    "nota": "Pediu catálogos e preços (lista manuscrita de 04/12)"
+   }
+  },
+  {
+   "nome": "Ótica Clínica dos Olhos",
+   "cidade": "Campos",
+   "contato": "Daniel",
+   "origem": "lista",
+   "status": "Retorno marcado",
+   "ultima_nota": "Pediu para voltar em janeiro (lista de 04/12)",
+   "alerta": {
+    "tipo": "mes",
+    "data": "2027-01-04",
+    "nota": null
+   },
+   "registro": {
+    "canal": "whatsapp",
+    "resultado": "conversa",
+    "nota": "Pediu para voltar em janeiro (lista manuscrita de 04/12)"
+   }
+  }
+ ],
+ "membros": [
+  {
+   "email": "jmarcos@rhluxo.com",
+   "nome": "JMarcos",
+   "papel": "rep",
+   "ativo": true
+  }
+ ]
+}

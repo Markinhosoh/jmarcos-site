@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0a08">
+<meta name="robots" content="noindex">
+<title>JMarcos Pai e Filho Representações</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0a08;--card:#16140f;--card2:#1f1c15;--line:#2e2a20;--ink:#f2ead8;--mute:#a89f8a;--gold:#c9a45c;--gold2:#e6c886;--ok:#7fb48a;--late:#f0a77c;--lateb:#3a2015}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;padding-bottom:88px}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.15;margin:0}
+h1{font-size:28px}h2{font-size:21px;margin:20px 0 6px}h3{font-size:18px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+header.top{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 82%,transparent);padding:12px 0 10px;display:flex;align-items:center;gap:10px}
+.logo{width:44px;height:44px;flex:none;border-radius:11px}
+.bname{display:flex;flex-direction:column;line-height:1.1}
+.bname b{font-family:Marcellus,serif;font-weight:400;color:var(--gold2);font-size:17px;letter-spacing:.02em}
+.bname span{font-size:10.5px;letter-spacing:.14em;color:var(--gold);font-weight:700}
+.brand{font-family:Marcellus,serif;color:var(--gold);font-size:15px}
+.lhead{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;margin-bottom:18px}
+.lhead img{width:96px;height:96px;border-radius:22px}
+.sp{flex:1}
+.me{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:30%}@media(max-width:420px){.me{display:none}}
+.sub{color:var(--mute);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.card.late{border-color:#5a3020;background:linear-gradient(160deg,#24150e,#16110d)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);padding:9px 14px;font-weight:600;font-size:15px}
+.btn.gold{background:var(--gold);color:#1a1408;border-color:var(--gold)}
+.btn.ghost{background:transparent}
+.btn.sm{min-height:38px;padding:6px 11px;font-size:14px}
+.btn.wide{width:100%}
+a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding:4px 0 8px}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.chip{flex:none;min-height:40px;border-radius:20px;border:1px solid var(--line);background:var(--card);padding:7px 13px;font-size:14.5px;white-space:nowrap}
+.chip.on{background:var(--gold);color:#1a1408;border-color:var(--gold);font-weight:600}
+.tag{display:inline-block;font-size:12.5px;border-radius:10px;padding:2px 8px;background:#2a2417;color:var(--gold2);white-space:nowrap}
+.tag.late{background:var(--lateb);color:var(--late)}.tag.ok{background:#1c2a1f;color:var(--ok)}
+.alert{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px}
+.day{font-family:Marcellus,serif;font-size:21px;color:var(--gold);line-height:1;padding-top:2px}
+.late .day{color:var(--late)}
+.day small{display:block;font:600 11.5px Manrope,sans-serif;color:var(--mute);margin-top:5px}
+.what{font-weight:700}
+.note{font-size:14px;color:var(--mute);border-left:2px solid #4a3e24;padding-left:8px;margin:6px 0 10px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.kpi b{display:block;font-family:Marcellus,serif;font-size:clamp(26px,7vw,34px);color:var(--gold2);font-weight:400;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mute)}
+.bar{height:8px;border-radius:5px;background:#2a2519;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:5px}
+input[type=text],input[type=tel],input[type=email],input[type=password],input[type=date],input[type=search],select,textarea{width:100%;min-height:46px;font-size:16px;background:#100e0a;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+textarea{min-height:90px;resize:vertical}
+label.f{display:block;font-size:13.5px;color:var(--mute);margin:12px 0 5px}
+.msg{white-space:pre-wrap;background:#100e0a;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.hist{border-left:2px solid #3a3222;margin-left:6px;padding-left:14px}
+.hi{position:relative;margin:0 0 14px}
+.hi:before{content:"";position:absolute;left:-20px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--gold)}
+.hi .m{font-size:13px;color:var(--mute)}
+details.tip{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:10px 0;padding:0 14px}
+details.tip summary{min-height:52px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+details.tip div{white-space:pre-wrap;padding-bottom:14px;color:#ddd3bd}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:6;background:#0e0c09f2;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--mute);text-decoration:none;font-size:12px;min-height:50px;justify-content:center;border-radius:10px}
+nav.tabs a span{font-size:20px;line-height:1.1}
+nav.tabs a.on{color:var(--gold2)}
+.view{display:none}.view.on{display:block}
+.sheet{position:fixed;inset:0;z-index:10;background:#000b;display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.panel{background:#14120e;border:1px solid #3b3324;border-bottom:0;border-radius:20px 20px 0 0;width:100%;max-width:720px;max-height:92vh;overflow:auto;padding:16px 16px 28px}
+.grab{width:44px;height:5px;border-radius:3px;background:#3b3324;margin:0 auto 12px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--gold);color:#1a1408;font-weight:600;padding:10px 16px;border-radius:12px;z-index:20;display:none;max-width:92vw}
+.toast.on{display:block}
+.empty{color:var(--mute);text-align:center;padding:22px 8px}
+.login{max-width:420px;margin:12vh auto 0;padding:0 18px}
+.err{color:var(--late);font-size:14px;min-height:20px;margin-top:8px}
+table.t{width:100%;border-collapse:collapse;font-size:14.5px}
+table.t td,table.t th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+table.t td.n,table.t th.n{text-align:right;white-space:nowrap}
+@media (prefers-reduced-motion:no-preference){.sheet.on .panel{animation:up .2s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}}}
+</style>
+</head>
+<body>
+
+<div id="loginView" class="login" hidden>
+  <div class="lhead"><img src="logo.svg" alt=""><div class="bname"><b style="font-size:24px">JMARCOS</b><span style="font-size:12px">PAI E FILHO REPRESENTAÇÕES</span></div></div>
+  <h1>App do Representante</h1>
+  <p class="sub">Entre com o e-mail e a senha que o JMarcos cadastrou para você.</p>
+  <form id="loginForm">
+    <label class="f" for="lEmail">E-mail</label><input type="email" id="lEmail" autocomplete="email" required>
+    <label class="f" for="lSenha">Senha</label><input type="password" id="lSenha" autocomplete="current-password" required minlength="6">
+    <div class="row" style="margin-top:16px"><button class="btn gold sp" type="submit" id="bEntrar">Entrar</button><button class="btn ghost" type="button" id="bCriar">Criar conta</button></div>
+    <p class="err" id="lErr"></p>
+    <button class="btn ghost sm" type="button" id="bEsqueci" style="margin-top:10px">Esqueci a senha</button>
+  </form>
+</div>
+
+<div id="semAcesso" class="login" hidden>
+  <div class="lhead"><img src="logo.svg" alt=""></div>
+  <h1>Falta liberar seu acesso</h1>
+  <p class="sub" id="semAcessoTx"></p>
+  <button class="btn" id="bSair2">Sair</button>
+</div>
+
+<div id="appView" hidden>
+<div class="wrap">
+  <header class="top"><img class="logo" src="logo.svg" alt=""><div class="bname sp"><b>JMARCOS</b><span>PAI E FILHO REPRESENTAÇÕES</span></div><span class="me" id="meNome"></span><button class="btn sm ghost" id="bMenu" aria-label="Menu">☰</button></header>
+
+  <section class="view" id="v-hoje">
+    <h1 id="hojeTit">Hoje</h1>
+    <p class="sub" id="hojeSub"></p>
+    <div class="kpis" id="hojeKpis"></div>
+    <div id="hojeList"></div>
+  </section>
+
+  <section class="view" id="v-clientes">
+    <div class="row"><h1 class="sp">Óticas</h1><button class="btn gold sm" id="bNova">+ Nova ótica</button></div>
+    <input type="search" id="busca" placeholder="Buscar ótica, cidade ou contato" style="margin-top:12px" aria-label="Buscar">
+    <div class="chips scroll" id="fStatus"></div>
+    <div id="cliList"></div>
+  </section>
+
+  <section class="view" id="v-dicas">
+    <h1>Dicas</h1>
+    <p class="sub">O app só dá a mensagem de abertura. Daqui para frente, a conversa é sua. Estas dicas ajudam a seguir.</p>
+    <div id="dicasList"></div>
+  </section>
+
+  <section class="view" id="v-metas">
+    <h1>Metas da semana</h1>
+    <p class="sub" id="semTx"></p>
+    <div class="kpis" id="metaKpis"></div>
+    <div class="card" id="metaEquipe"></div>
+  </section>
+</div>
+
+<nav class="tabs" aria-label="Seções">
+  <a href="#hoje" data-v="hoje"><span>⏰</span>Hoje</a>
+  <a href="#clientes" data-v="clientes"><span>👓</span>Óticas</a>
+  <a href="#dicas" data-v="dicas"><span>💡</span>Dicas</a>
+  <a href="#metas" data-v="metas"><span>🎯</span>Metas</a>
+</nav>
+</div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="panel" id="panel"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="fb/firebase-app-compat.js"></script>
+<script src="fb/firebase-auth-compat.js"></script>
+<script src="fb/firebase-firestore-compat.js"></script>
+<script src="db.js"></script>
+<script src="config.js"></script>
+<script>
+{
+/* ================= utilidades ================= */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=String(s).slice(0,10).split('-').map(Number);return new Date(a,b-1,c)};
+const today=()=>ymd(new Date());
+const add=(n,base)=>{const d=parse(base||today());d.setDate(d.getDate()+n);return ymd(d)};
+const br=s=>{const d=parse(s);return pad(d.getDate())+'/'+pad(d.getMonth()+1)};
+const DIAS=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const longo=s=>{const d=parse(s);return DIAS[d.getDay()]+', '+d.getDate()+' de '+MESES[d.getMonth()]};
+const firstBiz=(y,m)=>{const d=new Date(y,m,1);while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()+1);return ymd(d)};
+const weekStart=()=>{const d=parse(today());d.setDate(d.getDate()-((d.getDay()+6)%7));return ymd(d)};
+const digits=s=>String(s||'').replace(/\D/g,'');
+const waLink=(fone,txt)=>{let n=digits(fone);if(!n)return'';if(n.length<=11)n='55'+n;return'https://wa.me/'+n+(txt?'?text='+encodeURIComponent(txt):'')};
+
+/* ================= regras de alerta (aprovadas 04/12/2026) ================= */
+const TIPO={
+  abertura:{e:'📲',t:'Primeiro contato'},
+  catalogo3:{e:'📒',t:'Catálogo sem resposta · 3 dias',m:'m4a'},
+  catalogo7:{e:'📒',t:'Catálogo sem resposta · 7 dias',m:'m4b'},
+  catalogo15:{e:'📒',t:'Catálogo sem resposta · 15 dias',m:'m4c'},
+  mes:{e:'📅',t:'Retorno no mês combinado',m:'m5'},
+  visita_vespera:{e:'🚗',t:'Confirmar visita de amanhã',m:'m6'},
+  visita:{e:'🚗',t:'Visita hoje'},
+  pensar:{e:'🤔',t:'Retorno: ia pensar',m:'mpensar'},
+  pos20:{e:'⭐',t:'Pós-venda · 20 dias',m:'m7'},
+  pos40:{e:'⭐',t:'Pós-venda · 40 dias',m:'m8'},
+  pos60:{e:'⭐',t:'Pós-venda · 60 dias (reposição)',m:'m9'},
+  novidades:{e:'✨',t:'Novidades do mês',m:'m10'},
+  tarefa:{e:'📝',t:'Tarefa'}
+};
+const ABERTURA={instagram:'m1',prospeccao:'m2',cliente_antigo:'m3'};
+const ORIGEM={instagram:'Instagram ou Facebook',prospeccao:'Prospecção (nós chamamos)',cliente_antigo:'Cliente antigo RH Luxo',lista:'Lista de 04/12',indicacao:'Indicação'};
+const RES={
+  catalogo:{e:'📒',t:'Mandei catálogo ou preço',st:'Catálogo enviado'},
+  semresp:{e:'📭',t:'Não respondeu',st:'Sem resposta'},
+  conversa:{e:'💬',t:'Respondeu, conversa seguindo',st:'Em conversa'},
+  mes:{e:'📅',t:'Pediu para falar em outro mês',st:'Retorno marcado'},
+  visita:{e:'🚗',t:'Pediu visita',st:'Visita marcada'},
+  pensar:{e:'🤔',t:'Vai pensar',st:'Vai pensar'},
+  agoranao:{e:'🙅',t:'Agora não',st:'Agora não'},
+  vendeu:{e:'🤝',t:'Vendeu',st:'Cliente'},
+  reposicao:{e:'🔁',t:'Fez reposição',st:'Cliente'},
+  outro:{e:'📝',t:'Outro (marcar data)',st:''}
+};
+const STATUS_ORD=['Novo','Sem resposta','Catálogo enviado','Em conversa','Vai pensar','Visita marcada','Retorno marcado','Agora não','Cliente'];
+
+/* gera os alertas de um resultado. ctx = alerta que está sendo concluído (ou null) */
+function proximos(res,ctx,extra){
+  const H=today(),a=[];
+  const base=(ctx&&ctx.base)||H;
+  if(res==='catalogo')a.push({tipo:'catalogo3',data:add(3,H),base:H});
+  else if(res==='semresp'){
+    const t=ctx?ctx.tipo:'abertura';
+    if(t==='catalogo3')a.push({tipo:'catalogo7',data:add(7,base),base});
+    else if(t==='catalogo7')a.push({tipo:'catalogo15',data:add(15,base),base});
+    else if(t==='catalogo15'||t==='novidades'||t==='mes')a.push({tipo:'novidades',data:add(30,H)});
+    else if(t==='pos20'||t==='pos40'||t==='pos60'||t==='pensar'||t==='visita_vespera')a.push({tipo:t,data:add(3,H),base:ctx.base});
+    else a.push({tipo:'catalogo3',data:add(3,H),base:H,nota:'Sem resposta à abertura'});
+  }
+  else if(res==='mes'){const[y,m]=extra.mes.split('-').map(Number);a.push({tipo:'mes',data:firstBiz(y,m-1)})}
+  else if(res==='visita'){const v=extra.data;const vv=add(-1,v);if(vv>H)a.push({tipo:'visita_vespera',data:vv});a.push({tipo:'visita',data:v})}
+  else if(res==='pensar')a.push({tipo:'pensar',data:add(3,H)});
+  else if(res==='agoranao')a.push({tipo:'novidades',data:add(45,H)});
+  else if(res==='vendeu'||res==='reposicao'){a.push({tipo:'pos20',data:add(20,H),base:H},{tipo:'pos40',data:add(40,H),base:H},{tipo:'pos60',data:add(60,H),base:H})}
+  else if(res==='conversa'||res==='outro')a.push({tipo:'tarefa',data:extra.data,nota:extra.oque||''});
+  return a;
+}
+
+/* ================= estado ================= */
+const CFG=window.APP_CONFIG||{};
+let sb=null,user=null,me=null,membros=[],oticas=[],alertas=[],registros=[],msgs={},dicas=[];
+const isAdmin=()=>me&&me.papel==='admin';
+const nomeDe=email=>(membros.find(m=>m.email===email)||{}).nome||email||'';
+const oti=id=>oticas.find(o=>o.id===id);
+
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2800)}
+const sheet=$('#sheet'),panel=$('#panel');
+function open(html){panel.innerHTML='<div class="grab"></div>'+html;sheet.classList.add('on');panel.scrollTop=0}
+function close(){sheet.classList.remove('on')}
+sheet.addEventListener('click',e=>{if(e.target===sheet)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+function fail(e){console.error(e);toast('Não consegui salvar. Confira a internet e tente de novo.')}
+
+/* ================= login ================= */
+function show(id){['loginView','semAcesso','appView'].forEach(x=>$('#'+x).hidden=x!==id)}
+async function boot(){
+  if(!CFG.apiKey||!window.firebase){show('loginView');$('#lErr').textContent='App sem configuração do banco de dados.';return}
+  sb=window.criarBanco(CFG);
+  const{data}=await sb.auth.getSession();
+  if(data.session)await entrou(data.session.user);else show('loginView');
+}
+async function entrou(u){
+  user=u;
+  try{await sb.rpc('rep_bootstrap')}catch(e){}
+  const r=await sb.from('rep_membros').select('*').eq('email',u.email).maybeSingle();
+  if(!r.data||!r.data.ativo){show('semAcesso');$('#semAcessoTx').textContent=`Sua conta (${u.email}) foi criada. Peça ao JMarcos para liberar este e-mail na equipe do app.`;return}
+  me=r.data;$('#meNome').textContent=me.nome||me.email;
+  if(isAdmin()){try{const d=await fetch('seed.json').then(x=>x.json());if(await sb.carregaInicial(d))toast('Dados iniciais carregados: mensagens, dicas e 17 óticas.')}catch(e){console.error(e)}}
+  show('appView');await carregar();
+}
+$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();$('#lErr').textContent='';
+  const{data,error}=await sb.auth.signInWithPassword({email:$('#lEmail').value.trim(),password:$('#lSenha').value});
+  if(error){$('#lErr').textContent='E-mail ou senha incorretos.';return}entrou(data.user)});
+$('#bCriar').onclick=async()=>{$('#lErr').textContent='';const email=$('#lEmail').value.trim(),pw=$('#lSenha').value;
+  if(!email||pw.length<6){$('#lErr').textContent='Preencha o e-mail e uma senha de pelo menos 6 caracteres.';return}
+  const{data,error}=await sb.auth.signUp({email,password:pw});
+  if(error){$('#lErr').textContent='Não deu para criar: '+error.message;return}
+  entrou(data.user)};
+async function sair(){await sb.auth.signOut();location.reload()}
+$('#bSair2').onclick=sair;
+$('#bEsqueci').onclick=async()=>{const email=$('#lEmail').value.trim();if(!email){$('#lErr').textContent='Digite o seu e-mail acima e toque de novo.';return}
+  const r=await sb.auth.resetPassword(email);$('#lErr').textContent=r.error?'Não deu: '+r.error.message:'Enviamos um link para trocar a senha no seu e-mail.'};
+
+/* ================= dados ================= */
+async function carregar(){
+  const[a,b,c,d,e,f]=await Promise.all([
+    sb.from('rep_oticas').select('*').order('nome'),
+    sb.from('rep_alertas').select('*').eq('feito',false).order('data'),
+    sb.from('rep_mensagens').select('*'),
+    sb.from('rep_dicas').select('*').order('ordem'),
+    sb.from('rep_membros').select('*').order('nome'),
+    sb.from('rep_alertas').select('*').gte('data',add(-1,weekStart())).order('data')
+  ]);
+  oticas=a.data||[];alertas=b.data||[];msgs={};(c.data||[]).forEach(m=>msgs[m.codigo]=m);dicas=d.data||[];membros=e.data||[];
+  semana=f.data||[];
+  render();
+}
+let semana=[];
+
+function fill(txt,o,extra){
+  const mes=extra&&extra.mes?MESES[+extra.mes.split('-')[1]-1]:'';
+  return String(txt||'').replace(/\[contato\]/gi,o&&o.contato?o.contato:'tudo bem').replace(/\[ótica\]|\[otica\]/gi,o?o.nome:'sua ótica').replace(/\[cidade\]/gi,o&&o.cidade?o.cidade:'sua cidade').replace(/\[mês\]|\[mes\]/gi,mes||'[mês]');
+}
+function msgDo(al){
+  const o=oti(al.otica_id);
+  let cod=TIPO[al.tipo]&&TIPO[al.tipo].m;
+  if(al.tipo==='abertura')cod=ABERTURA[o&&o.origem]||'m2';
+  return cod&&msgs[cod]?{cod,txt:fill(msgs[cod].texto,o,al.tipo==='mes'?{mes:al.data.slice(0,7)}:null)}:null;
+}
+
+/* ================= render ================= */
+const view=()=>{const h=location.hash.slice(1);return['hoje','clientes','dicas','metas'].includes(h)?h:'hoje'};
+let fS='todas';
+function render(){
+  if(!me)return;const v=view();
+  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
+  document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+  ({hoje:rHoje,clientes:rCli,dicas:rDicas,metas:rMetas})[v]();
+}
+function minhas(list){return isAdmin()&&verTodos?list:list.filter(a=>a.rep_email===me.email||!a.rep_email)}
+let verTodos=false;
+function alertCard(a){
+  const o=oti(a.otica_id);if(!o)return'';const T=TIPO[a.tipo]||TIPO.tarefa;const late=a.data<today();
+  const m=msgDo(a);const wa=o.fone?waLink(o.fone,m?m.txt:''):'';
+  return`<div class="card alert ${late?'late':''}">
+   <div class="day">${br(a.data)}<small>${late?'atrasado':(a.data===today()?'hoje':DIAS[parse(a.data).getDay()].slice(0,3))}</small></div>
+   <div><div class="what">${T.e} ${esc(T.t)}</div>
+    <div><b>${esc(o.nome)}</b> <span class="sub">· ${esc(o.contato||'sem contato')} · ${esc(o.cidade||'')}</span></div>
+    ${a.nota?`<div class="note">${esc(a.nota)}</div>`:''}
+    ${isAdmin()&&verTodos&&a.rep_email&&a.rep_email!==me.email?`<div class="sub">Responsável: ${esc(nomeDe(a.rep_email))}</div>`:''}
+    <div class="row" style="margin-top:8px">${m?`<button class="btn gold sm" data-msg="${a.id}">💬 Mensagem</button>`:''}${wa?`<a class="btn sm" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>`:''}
+     <button class="btn sm" data-feito="${a.id}">✅ Feito</button><button class="btn sm ghost" data-ficha="${o.id}">Ficha</button></div></div></div>`;
+}
+function rHoje(){
+  const H=today();$('#hojeTit').textContent='Hoje, '+longo(H);
+  const lst=minhas(alertas);
+  const late=lst.filter(a=>a.data<H),hj=lst.filter(a=>a.data===H),prox=lst.filter(a=>a.data>H&&a.data<=add(7,H));
+  $('#hojeSub').textContent=late.length?`${late.length} atrasado${late.length>1?'s':''} e ${hj.length} para hoje.`:(hj.length?`${hj.length} retorno${hj.length>1?'s':''} para hoje.`:'Nenhum retorno para hoje.');
+  const k=metas(me.email);
+  $('#hojeKpis').innerHTML=kpiHtml(k);
+  $('#hojeList').innerHTML=(isAdmin()?`<div class="chips"><button class="chip ${verTodos?'':'on'}" data-ver="0">Só os meus</button><button class="chip ${verTodos?'on':''}" data-ver="1">Equipe toda</button></div>`:'')+
+   (late.length?`<h2 style="color:var(--late)">Atrasados</h2>${late.map(alertCard).join('')}`:'')+
+   `<h2>Para hoje</h2>${hj.length?hj.map(alertCard).join(''):'<p class="empty">Nada para hoje. Que tal prospectar óticas novas? 🎯</p>'}`+
+   (prox.length?`<h2>Próximos 7 dias</h2>${prox.map(alertCard).join('')}`:'');
+}
+function statusCount(){const c={};oticas.forEach(o=>c[o.status||'Novo']=(c[o.status||'Novo']||0)+1);return c}
+function rCli(){
+  const q=$('#busca').value.trim().toLowerCase();const c=statusCount();
+  $('#fStatus').innerHTML=`<button class="chip ${fS==='todas'?'on':''}" data-fs="todas">Todas ${oticas.length}</button>`+STATUS_ORD.filter(s=>c[s]).map(s=>`<button class="chip ${fS===s?'on':''}" data-fs="${esc(s)}">${esc(s)} ${c[s]}</button>`).join('');
+  const cs=oticas.filter(o=>(fS==='todas'||(o.status||'Novo')===fS)&&(!q||(o.nome+' '+(o.cidade||'')+' '+(o.contato||'')).toLowerCase().includes(q)));
+  $('#cliList').innerHTML=cs.length?cs.map(o=>{const prox=alertas.filter(a=>a.otica_id===o.id).sort((x,y)=>x.data<y.data?-1:1)[0];
+    return`<button class="card" data-ficha="${o.id}" style="width:100%;text-align:left;display:block">
+     <div class="row"><b class="sp">${esc(o.nome)}</b><span class="tag">${esc(o.status||'Novo')}</span></div>
+     <div class="sub">${esc(o.contato||'sem contato')} · ${esc(o.cidade||'cidade a confirmar')}</div>
+     ${o.ultima_nota?`<div class="note">${esc(o.ultima_nota)}</div>`:''}
+     <div class="sub">${prox?`Próximo: ${TIPO[prox.tipo].e} ${br(prox.data)}`:'<span style="color:var(--late)">Sem retorno marcado</span>'}</div></button>`}).join(''):'<p class="empty">Nenhuma ótica aqui.</p>';
+}
+function rDicas(){
+  $('#dicasList').innerHTML=(dicas.length?dicas.map(d=>`<details class="tip"><summary>${esc(d.titulo)}</summary><div>${esc(d.texto)}</div>${isAdmin()?`<button class="btn sm" style="margin-bottom:14px" data-editdica="${esc(d.id)}">Editar</button>`:''}</details>`).join(''):'<p class="empty">Sem dicas ainda.</p>')+
+   (isAdmin()?`<button class="btn ghost wide" style="margin:6px 0 14px" data-editdica="nova">+ Nova dica</button>`:'')+
+   `<h2>Mensagens de abertura</h2><p class="sub">São as que o app mostra em cada retorno.${isAdmin()?' Toque para editar.':''}</p>`+
+   Object.values(msgs).sort((a,b)=>a.ordem-b.ordem).map(m=>`<details class="tip"><summary>${esc(m.titulo)}</summary><div>${esc(m.texto)}</div>${isAdmin()?`<button class="btn sm" style="margin-bottom:14px" data-editmsg="${esc(m.codigo)}">Editar</button>`:''}</details>`).join('');
+}
+function metas(email){
+  const ws=weekStart(),H=today(),we=add(6,ws);
+  const due=semana.filter(a=>a.data>=ws&&a.data<=H&&(a.data<H||a.feito)&&!['substituido','cancelado'].includes(a.resultado)&&(!email||(a.rep_email||a.feito_por)===email));
+  const emDia=due.filter(a=>a.feito&&a.feito_em&&a.feito_em<=a.data).length;
+  const pros=oticas.filter(o=>['instagram','prospeccao','indicacao'].includes(o.origem)&&o.criado_em&&ymd(new Date(o.criado_em))>=ws&&ymd(new Date(o.criado_em))<=we&&(!email||o.criado_por===email)).length;
+  return{due:due.length,emDia,pct:due.length?Math.round(emDia/due.length*100):100,pros,ws,we}
+}
+function kpiHtml(k){return`<div class="kpi"><b>${k.pct}%</b><span>retornos em dia na semana (${k.emDia} de ${k.due})</span><div class="bar"><i style="width:${k.pct}%"></i></div></div>
+ <div class="kpi"><b>${k.pros}/10</b><span>óticas novas prospectadas na semana</span><div class="bar"><i style="width:${Math.min(100,k.pros*10)}%"></i></div></div>`}
+function rMetas(){
+  const k=metas(me.email);
+  $('#semTx').textContent=`Semana de ${br(k.ws)} a ${br(k.we)} · ${me.nome||me.email}`;
+  $('#metaKpis').innerHTML=kpiHtml(k);
+  $('#metaEquipe').innerHTML=`<h3>Equipe</h3><p class="sub">Retorno em dia = feito até a data marcada. Óticas novas = cadastradas na semana como Instagram, Prospecção ou Indicação.</p>
+   <table class="t"><thead><tr><th>Representante</th><th class="n">Em dia</th><th class="n">Novas</th></tr></thead><tbody>${membros.filter(m=>m.ativo).map(m=>{const x=metas(m.email);return`<tr><td>${esc(m.nome||m.email)}</td><td class="n">${x.pct}%</td><td class="n" style="color:${x.pros>=10?'var(--ok)':'inherit'}">${x.pros}/10</td></tr>`}).join('')}</tbody></table>`;
+}
+
+/* ================= folhas ================= */
+function showMsg(id){
+  const a=alertas.find(x=>x.id===id);const o=oti(a.otica_id);const m=msgDo(a);
+  open(`<h3>${TIPO[a.tipo].e} ${esc(TIPO[a.tipo].t)}</h3><p class="sub">${esc(o.nome)} · ${esc(o.contato||'')}</p>
+   <div class="msg" id="msgTx">${esc(m.txt)}</div>
+   <div class="row"><button class="btn gold sp" id="bCopy">Copiar</button>${o.fone?`<a class="btn sp" target="_blank" rel="noopener" href="${esc(waLink(o.fone,m.txt))}">Abrir no WhatsApp</a>`:''}</div>
+   <p class="sub" style="margin-top:12px">Depois de mandar, toque em ✅ Feito para registrar a resposta e o app marcar o próximo retorno.</p>
+   <div class="row" style="margin-top:8px"><button class="btn wide" data-feito="${a.id}">✅ Feito</button></div>`);
+  $('#bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(m.txt);toast('Copiado. Cole no WhatsApp.')}catch(e){const r=document.createRange();r.selectNodeContents($('#msgTx'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Texto selecionado: copie e cole no WhatsApp.')}};
+}
+function mesesOpts(){const d=new Date();let h='';for(let i=1;i<=12;i++){const x=new Date(d.getFullYear(),d.getMonth()+i,1);h+=`<option value="${x.getFullYear()}-${pad(x.getMonth()+1)}">${MESES[x.getMonth()]} ${x.getFullYear()}</option>`}return h}
+function registrar(oid,alertaId){
+  const o=oti(oid);const ctx=alertaId?alertas.find(a=>a.id===alertaId):null;
+  open(`<h3>Registrar · ${esc(o.nome)}</h3>${ctx?`<p class="sub">${TIPO[ctx.tipo].e} ${esc(TIPO[ctx.tipo].t)}</p>`:''}
+   <label class="f">Como foi</label><div class="chips" id="rCanal">${[['whatsapp','💬 WhatsApp'],['visita','🚗 Visita'],['ligacao','📞 Ligação']].map((c,i)=>`<button class="chip ${i?'':'on'}" data-v="${c[0]}">${c[1]}</button>`).join('')}</div>
+   <label class="f">O que aconteceu</label><div class="chips" id="rRes">${Object.entries(RES).map(([k,r])=>`<button class="chip" data-v="${k}">${r.e} ${esc(r.t)}</button>`).join('')}</div>
+   <div id="rExtra"></div>
+   <label class="f" for="rNota">O que foi dito (para lembrar na próxima conversa)</label><textarea id="rNota" placeholder="Ex.: gostou dos modelos tartaruga, o sócio decide, quer expor antes do Natal"></textarea>
+   <p class="sub" id="rPrev" style="margin-top:10px"></p>
+   <div class="row" style="margin-top:12px"><button class="btn gold sp" id="rOk" disabled>Salvar</button><button class="btn ghost" data-close>Cancelar</button></div>`);
+  let canal='whatsapp',res='';
+  const pick=(box,fn)=>panel.querySelector(box).addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;panel.querySelectorAll(box+' .chip').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.v)});
+  const extra=()=>({mes:($('#rMes')||{}).value,data:($('#rData')||{}).value,oque:($('#rOque')||{}).value});
+  const prev=()=>{if(!res){$('#rPrev').textContent='';return}let ok=true;let p=[];try{p=proximos(res,ctx,extra())}catch(e){ok=false}
+    if(p.some(x=>!x.data))ok=false;
+    $('#rPrev').innerHTML=ok&&p.length?'O app vai avisar: '+p.map(x=>`${TIPO[x.tipo].e} ${br(x.data)}`).join(' · '):'';$('#rOk').disabled=!ok};
+  pick('#rCanal',v=>canal=v);
+  pick('#rRes',v=>{res=v;let h='';
+    if(v==='mes')h=`<label class="f" for="rMes">Qual mês?</label><select id="rMes">${mesesOpts()}</select>`;
+    if(v==='visita')h=`<label class="f" for="rData">Dia da visita</label><input type="date" id="rData" value="${add(7)}">`;
+    if(v==='conversa'||v==='outro')h=`<label class="f" for="rData">Quando falar de novo</label><input type="date" id="rData" value="${add(2)}"><label class="f" for="rOque">O que fazer</label><input type="text" id="rOque" placeholder="Ex.: mandar fotos de solar feminino">`;
+    $('#rExtra').innerHTML=h;panel.querySelectorAll('#rExtra input,#rExtra select').forEach(x=>x.addEventListener('input',prev));prev()});
+  $('#rOk').onclick=async()=>{
+    $('#rOk').disabled=true;const nota=$('#rNota').value.trim();const ex=extra();const novos=proximos(res,ctx,ex);
+    try{
+      const reg={otica_id:oid,canal,resultado:res,nota:nota||RES[res].t,rep_email:me.email,alerta_tipo:ctx?ctx.tipo:null};
+      let r=await sb.from('rep_registros').insert(reg);if(r.error)throw r.error;
+      if(ctx){r=await sb.from('rep_alertas').update({feito:true,feito_em:today(),resultado:res,feito_por:me.email}).eq('id',ctx.id);if(r.error)throw r.error}
+      if(res==='vendeu'||res==='reposicao'||res==='agoranao'||res==='mes'){r=await sb.from('rep_alertas').update({feito:true,feito_em:today(),resultado:'substituido'}).eq('otica_id',oid).eq('feito',false).in('tipo',['catalogo3','catalogo7','catalogo15','pensar','novidades','pos20','pos40','pos60','mes']);if(r.error)throw r.error}
+      if(novos.length){r=await sb.from('rep_alertas').insert(novos.map(n=>({otica_id:oid,tipo:n.tipo,data:n.data,base:n.base||null,nota:n.nota||(res==='conversa'||res==='outro'?ex.oque:null)||null,rep_email:o.rep_email||me.email})));if(r.error)throw r.error}
+      const st=RES[res].st;const upd={ultima_nota:nota||RES[res].t,atualizado_em:new Date().toISOString()};if(st)upd.status=st;
+      r=await sb.from('rep_oticas').update(upd).eq('id',oid);if(r.error)throw r.error;
+      close();toast(novos.length?'Salvo. Próximo retorno: '+br(novos[0].data):'Salvo.');await carregar();
+    }catch(e){fail(e);$('#rOk').disabled=false}
+  };
+}
+async function ficha(id){
+  const o=oti(id);
+  const[r,a]=await Promise.all([sb.from('rep_registros').select('*').eq('otica_id',id).order('criado_em',{ascending:false}),sb.from('rep_alertas').select('*').eq('otica_id',id).eq('feito',false).order('data')]);
+  const hist=r.data||[],fut=a.data||[];
+  open(`<div class="row"><h3 class="sp">${esc(o.nome)}</h3><span class="tag">${esc(o.status||'Novo')}</span></div>
+   <p class="sub">${esc(ORIGEM[o.origem]||'')} · responsável ${esc(nomeDe(o.rep_email))}</p>
+   <label class="f" for="fNome">Nome da ótica</label><input type="text" id="fNome" value="${esc(o.nome)}">
+   <div class="row"><div class="sp"><label class="f" for="fCont">Contato</label><input type="text" id="fCont" value="${esc(o.contato)}"></div><div class="sp"><label class="f" for="fCid">Cidade</label><input type="text" id="fCid" value="${esc(o.cidade)}"></div></div>
+   <div class="row"><div class="sp"><label class="f" for="fFone">WhatsApp com DDD</label><input type="tel" id="fFone" value="${esc(o.fone)}"></div><div class="sp"><label class="f" for="fInsta">Instagram</label><input type="text" id="fInsta" value="${esc(o.instagram)}"></div></div>
+   ${isAdmin()?`<label class="f" for="fRep">Responsável</label><select id="fRep">${membros.map(m=>`<option value="${esc(m.email)}" ${m.email===o.rep_email?'selected':''}>${esc(m.nome||m.email)}</option>`).join('')}</select>`:''}
+   <div class="row" style="margin-top:12px"><button class="btn sp" id="fSalvar">Salvar dados</button><button class="btn gold sp" data-reg="${id}">Registrar contato</button></div>
+   <h3 style="margin:20px 0 8px">Próximos retornos</h3>${fut.length?fut.map(x=>`<div class="row" style="margin:6px 0"><span class="tag ${x.data<today()?'late':''}">${br(x.data)}</span><span class="sp">${TIPO[x.tipo].e} ${esc(TIPO[x.tipo].t)}${x.nota?' · '+esc(x.nota):''}</span><button class="btn sm ghost" data-delal="${x.id}" aria-label="Cancelar retorno">✕</button></div>`).join(''):'<p class="sub" style="color:var(--late)">Nenhum retorno marcado.</p>'}
+   <h3 style="margin:20px 0 10px">Histórico</h3>${hist.length?`<div class="hist">${hist.map(h=>`<div class="hi"><div class="m">${br(ymd(new Date(h.criado_em)))} · ${esc(h.canal)} · ${esc(nomeDe(h.rep_email))}</div>${RES[h.resultado]?RES[h.resultado].e+' ':''}${esc(h.nota)}</div>`).join('')}</div>`:'<p class="sub">Ainda sem registros.</p>'}
+   <button class="btn ghost wide" style="margin-top:6px" data-close>Fechar</button>`);
+  $('#fSalvar').onclick=async()=>{const u={nome:$('#fNome').value.trim()||o.nome,contato:$('#fCont').value.trim(),cidade:$('#fCid').value.trim(),fone:$('#fFone').value.trim(),instagram:$('#fInsta').value.trim()};if($('#fRep'))u.rep_email=$('#fRep').value;
+    const r=await sb.from('rep_oticas').update(u).eq('id',id);if(r.error)return fail(r.error);
+    if(u.rep_email&&u.rep_email!==o.rep_email)await sb.from('rep_alertas').update({rep_email:u.rep_email}).eq('otica_id',id).eq('feito',false);
+    toast('Dados salvos.');await carregar();ficha(id)};
+}
+function nova(){
+  open(`<h3>Nova ótica</h3>
+   <label class="f">De onde veio</label><div class="chips" id="nOrig">${[['instagram','📱 Instagram ou Facebook'],['prospeccao','🎯 Nós chamamos (prospecção)'],['cliente_antigo','🤝 Cliente antigo RH Luxo'],['indicacao','🙌 Indicação']].map((c,i)=>`<button class="chip ${i?'':'on'}" data-v="${c[0]}">${c[1]}</button>`).join('')}</div>
+   <label class="f" for="nNome">Nome da ótica</label><input type="text" id="nNome">
+   <div class="row"><div class="sp"><label class="f" for="nCont">Contato</label><input type="text" id="nCont"></div><div class="sp"><label class="f" for="nCid">Cidade</label><input type="text" id="nCid"></div></div>
+   <label class="f" for="nFone">WhatsApp com DDD</label><input type="tel" id="nFone" placeholder="21 99999-9999">
+   <p class="sub" style="margin-top:10px">Ótica nova de Instagram, prospecção ou indicação conta na meta de 10 por semana. O app já marca o primeiro contato para hoje.</p>
+   <div class="row" style="margin-top:12px"><button class="btn gold sp" id="nOk">Salvar</button><button class="btn ghost" data-close>Cancelar</button></div>`);
+  let orig='instagram';
+  panel.querySelector('#nOrig').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;panel.querySelectorAll('#nOrig .chip').forEach(x=>x.classList.toggle('on',x===b));orig=b.dataset.v});
+  $('#nOk').onclick=async()=>{const nome=$('#nNome').value.trim();if(!nome){$('#nNome').focus();return}
+    $('#nOk').disabled=true;
+    const fone=$('#nFone').value.trim();
+    if(fone){const dup=oticas.find(o=>digits(o.fone)&&digits(o.fone).slice(-8)===digits(fone).slice(-8));if(dup&&!confirmDup){confirmDup=true;$('#nOk').disabled=false;toast(`Esse WhatsApp já é da ${dup.nome}. Toque em Salvar de novo para criar mesmo assim.`);return}}
+    const r=await sb.from('rep_oticas').insert({nome,contato:$('#nCont').value.trim(),cidade:$('#nCid').value.trim(),fone,origem:orig,status:'Novo',rep_email:me.email,criado_por:me.email}).select().single();
+    if(r.error){$('#nOk').disabled=false;return fail(r.error)}
+    const r2=await sb.from('rep_alertas').insert({otica_id:r.data.id,tipo:'abertura',data:today(),rep_email:me.email});if(r2.error)fail(r2.error);
+    confirmDup=false;close();toast('Ótica salva. Primeiro contato marcado para hoje.');await carregar()};
+}
+let confirmDup=false;
+function editDica(id){const d=id==='nova'?{titulo:'',texto:'',ordem:(dicas.length?Math.max(...dicas.map(x=>x.ordem||0)):0)+1}:dicas.find(x=>x.id===id);
+  open(`<h3>${id==='nova'?'Nova dica':'Editar dica'}</h3><label class="f" for="dTi">Título (pode começar com emoji)</label><input type="text" id="dTi" value="${esc(d.titulo)}">
+   <label class="f" for="dTx">Texto</label><textarea id="dTx" rows="10">${esc(d.texto)}</textarea>
+   <div class="row" style="margin-top:12px"><button class="btn gold sp" id="dOk">Salvar</button>${id!=='nova'?'<button class="btn ghost" id="dDel">Apagar</button>':''}<button class="btn ghost" data-close>Cancelar</button></div>`);
+  $('#dOk').onclick=async()=>{const titulo=$('#dTi').value.trim(),texto=$('#dTx').value.trim();if(!titulo)return $('#dTi').focus();
+    const r=id==='nova'?await sb.from('rep_dicas').insert({titulo,texto,ordem:d.ordem}):await sb.from('rep_dicas').update({titulo,texto}).eq('id',id);
+    if(r.error)return fail(r.error);close();toast('Dica salva.');await carregar()};
+  if($('#dDel'))$('#dDel').onclick=async()=>{if($('#dDel').dataset.ok!=='1'){$('#dDel').dataset.ok='1';$('#dDel').textContent='Toque de novo para apagar';return}
+    const r=await sb.excluir('rep_dicas',id);if(r.error)return fail(r.error);close();toast('Dica apagada.');await carregar()};
+}
+function editMsg(cod){const m=msgs[cod];
+  open(`<h3>Editar mensagem</h3><p class="sub">${esc(m.titulo)}</p><p class="sub">Use [contato], [ótica], [cidade] e [mês]: o app troca pelo nome certo.</p>
+   <textarea id="eTx" style="min-height:260px">${esc(m.texto)}</textarea>
+   <div class="row" style="margin-top:12px"><button class="btn gold sp" id="eOk">Salvar</button><button class="btn ghost" data-close>Cancelar</button></div>`);
+  $('#eOk').onclick=async()=>{const r=await sb.from('rep_mensagens').update({texto:$('#eTx').value}).eq('codigo',cod);if(r.error)return fail(r.error);close();toast('Mensagem salva.');await carregar()};
+}
+function menu(){
+  open(`<h3>${esc(me.nome||me.email)}</h3><p class="sub">${esc(me.email)} · ${isAdmin()?'administrador':'representante'}</p>
+   ${isAdmin()?`<h3 style="margin-top:18px">Equipe</h3><p class="sub">Cadastre o e-mail de cada representante. Depois ele abre o app e toca em "Criar conta" com esse e-mail.</p>
+   ${membros.map(m=>`<div class="row" style="margin:8px 0"><span class="sp">${esc(m.nome||'')} <span class="sub">${esc(m.email)} · ${m.papel==='admin'?'admin':'rep'}</span></span>${m.email!==me.email?`<button class="btn sm ghost" data-toggle="${esc(m.email)}">${m.ativo?'Bloquear':'Liberar'}</button>`:''}</div>`).join('')}
+   <div class="row"><div class="sp"><label class="f" for="mNome">Nome</label><input type="text" id="mNome"></div><div class="sp"><label class="f" for="mEmail">E-mail</label><input type="email" id="mEmail"></div></div>
+   <button class="btn gold wide" style="margin-top:10px" id="mAdd">Adicionar à equipe</button>`:''}
+   <h3 style="margin-top:18px">Trocar senha</h3><div class="row"><input type="password" id="mSenha" class="sp" placeholder="Nova senha (mín. 6)" autocomplete="new-password"><button class="btn sm" id="mSenhaOk">Salvar</button></div>
+   <button class="btn wide" style="margin-top:18px" id="bSair">Sair</button>`);
+  $('#bSair').onclick=sair;
+  $('#mSenhaOk').onclick=async()=>{const pw=$('#mSenha').value;if(pw.length<6)return toast('A senha precisa de pelo menos 6 caracteres.');const r=await sb.auth.changePassword(pw);toast(r.error?'Não deu: '+r.error.message:'Senha trocada.');if(!r.error)$('#mSenha').value=''};
+  if($('#mAdd'))$('#mAdd').onclick=async()=>{const email=$('#mEmail').value.trim().toLowerCase(),nome=$('#mNome').value.trim();if(!email.includes('@'))return toast('Digite um e-mail válido.');
+    const r=await sb.from('rep_membros').upsert({email,nome,papel:'rep',ativo:true});if(r.error)return fail(r.error);toast('Adicionado.');await carregar();menu()};
+}
+
+/* ================= eventos ================= */
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button,[data-ficha]');if(!b)return;const d=b.dataset;
+  if(d.close!==undefined)return close();
+  if(d.msg)return showMsg(d.msg);
+  if(d.feito){const a=alertas.find(x=>x.id===d.feito);return registrar(a.otica_id,a.id)}
+  if(d.ficha)return ficha(d.ficha);
+  if(d.reg)return registrar(d.reg,null);
+  if(d.fs){fS=d.fs;return rCli()}
+  if(d.ver){verTodos=d.ver==='1';return rHoje()}
+  if(d.editmsg)return editMsg(d.editmsg);
+  if(d.editdica)return editDica(d.editdica);
+  if(d.delal){const r=await sb.from('rep_alertas').update({feito:true,feito_em:today(),resultado:'cancelado'}).eq('id',d.delal);if(r.error)return fail(r.error);const a=alertas.find(x=>x.id===d.delal);await carregar();return ficha(a.otica_id)}
+  if(d.toggle){const m=membros.find(x=>x.email===d.toggle);const r=await sb.from('rep_membros').update({ativo:!m.ativo}).eq('email',m.email);if(r.error)return fail(r.error);await carregar();return menu()}
+});
+$('#bNova').onclick=nova;$('#bMenu').onclick=menu;
+$('#busca').addEventListener('input',rCli);
+addEventListener('hashchange',render);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me)carregar()});
+boot();
+}
+</script>
+</body>
+</html>
