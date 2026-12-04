@@ -70,10 +70,14 @@ label.f{display:block;font-size:13.5px;color:var(--mute);margin:12px 0 5px}
 details.tip{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:10px 0;padding:0 14px}
 details.tip summary{min-height:52px;display:flex;align-items:center;font-weight:700;cursor:pointer}
 details.tip div{white-space:pre-wrap;padding-bottom:14px;color:#ddd3bd}
-nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:6;background:#0e0c09f2;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:6;background:#0e0c09f2;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--mute);text-decoration:none;font-size:12px;min-height:50px;justify-content:center;border-radius:10px}
 nav.tabs a span{font-size:20px;line-height:1.1}
 nav.tabs a.on{color:var(--gold2)}
+nav.tabs a.plus span{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1a1408;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700}
+.match{margin-top:8px;padding:10px 12px;border:1px solid var(--gold);border-radius:12px;background:#1d180e;font-size:14.5px}
+.inst{display:flex;gap:10px;align-items:center;margin:4px 0 14px;padding:12px 14px;border:1px solid var(--gold);border-radius:14px;background:#1a160d}
+.inst b{color:var(--gold2)}
 .view{display:none}.view.on{display:block}
 .sheet{position:fixed;inset:0;z-index:10;background:#000b;display:none;align-items:flex-end;justify-content:center}
 .sheet.on{display:flex}
@@ -102,6 +106,7 @@ table.t td.n,table.t th.n{text-align:right;white-space:nowrap}
     <div class="row" style="margin-top:16px"><button class="btn gold sp" type="submit" id="bEntrar">Entrar</button><button class="btn ghost" type="button" id="bCriar">Criar conta</button></div>
     <p class="err" id="lErr"></p>
     <button class="btn ghost sm" type="button" id="bEsqueci" style="margin-top:10px">Esqueci a senha</button>
+    <button class="btn gold wide" type="button" id="bInstalar2" style="margin-top:18px" hidden>📲 Instalar o app no celular</button>
   </form>
 </div>
 
@@ -114,13 +119,34 @@ table.t td.n,table.t th.n{text-align:right;white-space:nowrap}
 
 <div id="appView" hidden>
 <div class="wrap">
-  <header class="top"><img class="logo" src="logo.svg" alt=""><div class="bname sp"><b>JMARCOS</b><span>PAI E FILHO REPRESENTAÇÕES</span></div><span class="me" id="meNome"></span><button class="btn sm ghost" id="bMenu" aria-label="Menu">☰</button></header>
+  <header class="top"><img class="logo" src="logo.svg" alt=""><div class="bname sp"><b>JMARCOS</b><span>PAI E FILHO REPRESENTAÇÕES</span></div><span class="me" id="meNome"></span><button class="btn sm gold" id="bInstalar" hidden>📲 Instalar</button><button class="btn sm ghost" id="bMenu" aria-label="Menu">☰</button></header>
 
   <section class="view" id="v-hoje">
     <h1 id="hojeTit">Hoje</h1>
     <p class="sub" id="hojeSub"></p>
     <div class="kpis" id="hojeKpis"></div>
     <div id="hojeList"></div>
+  </section>
+
+  <section class="view" id="v-lancar">
+    <h1>Lançar contato de hoje</h1>
+    <p class="sub">Falou com uma ótica ou visitou? Lance aqui. O app guarda o que foi dito e marca o próximo retorno.</p>
+    <label class="f">Como foi</label><div class="chips" id="lCanal"><button class="chip on" data-v="whatsapp">💬 WhatsApp</button><button class="chip" data-v="visita">🚗 Visita</button><button class="chip" data-v="ligacao">📞 Ligação</button></div>
+    <label class="f" for="lNome">Nome da ótica</label><input type="text" id="lNome" list="lOticas" autocomplete="off" placeholder="Ex.: Ótica Visão">
+    <datalist id="lOticas"></datalist>
+    <label class="f" for="lFone">WhatsApp com DDD</label><input type="tel" id="lFone" placeholder="21 99999-9999" inputmode="tel">
+    <div id="lMatch"></div>
+    <div id="lNovo">
+      <div class="row"><div class="sp"><label class="f" for="lCont">Nome do contato</label><input type="text" id="lCont"></div><div class="sp"><label class="f" for="lCid">Cidade</label><input type="text" id="lCid"></div></div>
+      <label class="f">De onde veio</label><div class="chips" id="lOrig"><button class="chip on" data-v="prospeccao">🎯 Nós chamamos</button><button class="chip" data-v="instagram">📱 Instagram ou Facebook</button><button class="chip" data-v="cliente_antigo">🤝 Cliente antigo</button><button class="chip" data-v="indicacao">🙌 Indicação</button></div>
+    </div>
+    <label class="f">Como terminou</label><div class="chips" id="lRes"></div>
+    <div id="lExtra"></div>
+    <label class="f" for="lNota">Feedback do contato</label><textarea id="lNota" placeholder="O que a ótica falou? Ex.: gostou da Private Collection, o sócio decide, quer expor antes do Natal"></textarea>
+    <p class="sub" id="lPrev" style="margin-top:10px"></p>
+    <button class="btn gold wide" id="lOk" style="margin-top:8px" disabled>Salvar contato</button>
+    <h2>Lançados hoje</h2>
+    <div id="lHoje"><p class="empty">Carregando…</p></div>
   </section>
 
   <section class="view" id="v-clientes">
@@ -146,6 +172,7 @@ table.t td.n,table.t th.n{text-align:right;white-space:nowrap}
 
 <nav class="tabs" aria-label="Seções">
   <a href="#hoje" data-v="hoje"><span>⏰</span>Hoje</a>
+  <a href="#lancar" data-v="lancar" class="plus"><span>+</span>Lançar</a>
   <a href="#clientes" data-v="clientes"><span>👓</span>Óticas</a>
   <a href="#dicas" data-v="dicas"><span>💡</span>Dicas</a>
   <a href="#metas" data-v="metas"><span>🎯</span>Metas</a>
@@ -306,13 +333,13 @@ function msgDo(al){
 }
 
 /* ================= render ================= */
-const view=()=>{const h=location.hash.slice(1);return['hoje','clientes','dicas','metas'].includes(h)?h:'hoje'};
+const view=()=>{const h=location.hash.slice(1);return['hoje','lancar','clientes','dicas','metas'].includes(h)?h:'hoje'};
 let fS='todas';
 function render(){
   if(!me)return;const v=view();
   document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
   document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
-  ({hoje:rHoje,clientes:rCli,dicas:rDicas,metas:rMetas})[v]();
+  ({hoje:rHoje,lancar:rLancar,clientes:rCli,dicas:rDicas,metas:rMetas})[v]();
 }
 function minhas(list){return isAdmin()&&verTodos?list:list.filter(a=>a.rep_email===me.email||!a.rep_email)}
 let verTodos=false;
@@ -386,6 +413,18 @@ function showMsg(id){
   $('#bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(m.txt);toast('Copiado. Cole no WhatsApp.')}catch(e){const r=document.createRange();r.selectNodeContents($('#msgTx'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Texto selecionado: copie e cole no WhatsApp.')}};
 }
 function mesesOpts(){const d=new Date();let h='';for(let i=1;i<=12;i++){const x=new Date(d.getFullYear(),d.getMonth()+i,1);h+=`<option value="${x.getFullYear()}-${pad(x.getMonth()+1)}">${MESES[x.getMonth()]} ${x.getFullYear()}</option>`}return h}
+/* grava o contato, fecha o alerta da vez e agenda os próximos */
+async function salvarContato(o,ctx,canal,res,nota,ex){
+  const oid=o.id;const novos=proximos(res,ctx,ex);
+  const reg={otica_id:oid,canal,resultado:res,nota:nota||RES[res].t,rep_email:me.email,alerta_tipo:ctx?ctx.tipo:null,dia:today()};
+  let r=await sb.from('rep_registros').insert(reg);if(r.error)throw r.error;
+  if(ctx){r=await sb.from('rep_alertas').update({feito:true,feito_em:today(),resultado:res,feito_por:me.email}).eq('id',ctx.id);if(r.error)throw r.error}
+  if(res==='vendeu'||res==='reposicao'||res==='agoranao'||res==='mes'){r=await sb.from('rep_alertas').update({feito:true,feito_em:today(),resultado:'substituido'}).eq('otica_id',oid).eq('feito',false).in('tipo',['catalogo3','catalogo7','catalogo15','pensar','novidades','pos20','pos40','pos60','mes','abertura','tarefa']);if(r.error)throw r.error}
+  if(novos.length){r=await sb.from('rep_alertas').insert(novos.map(n=>({otica_id:oid,tipo:n.tipo,data:n.data,base:n.base||null,nota:n.nota||(res==='conversa'||res==='outro'?ex.oque:null)||null,rep_email:o.rep_email||me.email})));if(r.error)throw r.error}
+  const st=RES[res].st;const upd={ultima_nota:nota||RES[res].t,atualizado_em:new Date().toISOString()};if(st)upd.status=st;
+  r=await sb.from('rep_oticas').update(upd).eq('id',oid);if(r.error)throw r.error;
+  return novos;
+}
 function registrar(oid,alertaId){
   const o=oti(oid);const ctx=alertaId?alertas.find(a=>a.id===alertaId):null;
   open(`<h3>Registrar · ${esc(o.nome)}</h3>${ctx?`<p class="sub">${TIPO[ctx.tipo].e} ${esc(TIPO[ctx.tipo].t)}</p>`:''}
@@ -408,15 +447,8 @@ function registrar(oid,alertaId){
     if(v==='conversa'||v==='outro')h=`<label class="f" for="rData">Quando falar de novo</label><input type="date" id="rData" value="${add(2)}"><label class="f" for="rOque">O que fazer</label><input type="text" id="rOque" placeholder="Ex.: mandar fotos de solar feminino">`;
     $('#rExtra').innerHTML=h;panel.querySelectorAll('#rExtra input,#rExtra select').forEach(x=>x.addEventListener('input',prev));prev()});
   $('#rOk').onclick=async()=>{
-    $('#rOk').disabled=true;const nota=$('#rNota').value.trim();const ex=extra();const novos=proximos(res,ctx,ex);
-    try{
-      const reg={otica_id:oid,canal,resultado:res,nota:nota||RES[res].t,rep_email:me.email,alerta_tipo:ctx?ctx.tipo:null};
-      let r=await sb.from('rep_registros').insert(reg);if(r.error)throw r.error;
-      if(ctx){r=await sb.from('rep_alertas').update({feito:true,feito_em:today(),resultado:res,feito_por:me.email}).eq('id',ctx.id);if(r.error)throw r.error}
-      if(res==='vendeu'||res==='reposicao'||res==='agoranao'||res==='mes'){r=await sb.from('rep_alertas').update({feito:true,feito_em:today(),resultado:'substituido'}).eq('otica_id',oid).eq('feito',false).in('tipo',['catalogo3','catalogo7','catalogo15','pensar','novidades','pos20','pos40','pos60','mes']);if(r.error)throw r.error}
-      if(novos.length){r=await sb.from('rep_alertas').insert(novos.map(n=>({otica_id:oid,tipo:n.tipo,data:n.data,base:n.base||null,nota:n.nota||(res==='conversa'||res==='outro'?ex.oque:null)||null,rep_email:o.rep_email||me.email})));if(r.error)throw r.error}
-      const st=RES[res].st;const upd={ultima_nota:nota||RES[res].t,atualizado_em:new Date().toISOString()};if(st)upd.status=st;
-      r=await sb.from('rep_oticas').update(upd).eq('id',oid);if(r.error)throw r.error;
+    $('#rOk').disabled=true;const nota=$('#rNota').value.trim();
+    try{const novos=await salvarContato(o,ctx,canal,res,nota,extra());
       close();toast(novos.length?'Salvo. Próximo retorno: '+br(novos[0].data):'Salvo.');await carregar();
     }catch(e){fail(e);$('#rOk').disabled=false}
   };
@@ -489,6 +521,90 @@ function menu(){
   if($('#mAdd'))$('#mAdd').onclick=async()=>{const email=$('#mEmail').value.trim().toLowerCase(),nome=$('#mNome').value.trim();if(!email.includes('@'))return toast('Digite um e-mail válido.');
     const r=await sb.from('rep_membros').upsert({email,nome,papel:'rep',ativo:true});if(r.error)return fail(r.error);toast('Adicionado.');await carregar();menu()};
 }
+
+
+/* ================= lançar contato de hoje ================= */
+const L={canal:'whatsapp',orig:'prospeccao',res:'',otica:null,pronto:false};
+function lAchar(){
+  const nome=$('#lNome').value.trim().toLowerCase(),f=digits($('#lFone').value);
+  let o=null;
+  if(f.length>=8)o=oticas.find(x=>digits(x.fone).length>=8&&digits(x.fone).slice(-8)===f.slice(-8));
+  if(!o&&nome)o=oticas.find(x=>x.nome.toLowerCase()===nome||(x.nome+' · '+(x.cidade||'')).toLowerCase()===nome);
+  L.otica=o||null;
+  $('#lMatch').innerHTML=o?`<div class="match">👓 Já está no app: <b>${esc(o.nome)}</b> · ${esc(o.contato||'sem contato')} · ${esc(o.cidade||'')}<br><span class="sub">${esc(o.ultima_nota||'')}</span></div>`:'';
+  $('#lNovo').hidden=!!o;
+  if(o&&!$('#lFone').value&&o.fone)$('#lFone').value=o.fone;
+  lPrev();
+}
+function lCtx(){if(!L.otica)return null;const p=alertas.filter(a=>a.otica_id===L.otica.id&&a.data<=today()).sort((x,y)=>x.data<y.data?-1:1);return p[0]||null}
+function lExtra(){return{mes:($('#lMes')||{}).value,data:($('#lData')||{}).value,oque:($('#lOque')||{}).value}}
+function lPrev(){
+  let ok=!!$('#lNome').value.trim()&&!!L.res,p=[];
+  if(L.res){try{p=proximos(L.res,lCtx(),lExtra())}catch(e){ok=false}if(p.some(x=>!x.data))ok=false}
+  $('#lPrev').innerHTML=ok&&p.length?'O app vai avisar: '+p.map(x=>`${TIPO[x.tipo].e} ${br(x.data)}`).join(' · '):'';
+  $('#lOk').disabled=!ok;
+}
+function lInit(){
+  if(L.pronto)return;L.pronto=true;
+  $('#lRes').innerHTML=Object.entries(RES).filter(([k])=>k!=='semresp').map(([k,r])=>`<button class="chip" data-v="${k}">${r.e} ${esc(r.t)}</button>`).join('');
+  const pick=(box,fn)=>$(box).addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;document.querySelectorAll(box+' .chip').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.v)});
+  pick('#lCanal',v=>L.canal=v);pick('#lOrig',v=>L.orig=v);
+  pick('#lRes',v=>{L.res=v;let h='';
+    if(v==='mes')h=`<label class="f" for="lMes">Qual mês?</label><select id="lMes">${mesesOpts()}</select>`;
+    if(v==='visita')h=`<label class="f" for="lData">Dia da visita</label><input type="date" id="lData" value="${add(7)}">`;
+    if(v==='conversa'||v==='outro')h=`<label class="f" for="lData">Quando falar de novo</label><input type="date" id="lData" value="${add(2)}"><label class="f" for="lOque">O que fazer</label><input type="text" id="lOque" placeholder="Ex.: mandar fotos de solar feminino">`;
+    $('#lExtra').innerHTML=h;document.querySelectorAll('#lExtra input,#lExtra select').forEach(x=>x.addEventListener('input',lPrev));lPrev()});
+  ['#lNome','#lFone'].forEach(id=>$(id).addEventListener('input',lAchar));
+  $('#lOk').onclick=async()=>{
+    const nome=$('#lNome').value.trim();if(!nome||!L.res)return;$('#lOk').disabled=true;
+    try{
+      let o=L.otica;const fone=$('#lFone').value.trim();
+      if(!o){
+        const r=await sb.from('rep_oticas').insert({nome,contato:$('#lCont').value.trim(),cidade:$('#lCid').value.trim(),fone,origem:L.orig,status:'Novo',rep_email:me.email,criado_por:me.email}).select().single();
+        if(r.error)throw r.error;o=r.data;
+      }else if(fone&&!o.fone){await sb.from('rep_oticas').update({fone}).eq('id',o.id);o={...o,fone}}
+      const novos=await salvarContato(o,lCtx(),L.canal,L.res,$('#lNota').value.trim(),lExtra());
+      toast(novos.length?'Contato salvo. Próximo retorno: '+br(novos[0].data):'Contato salvo.');
+      ['#lNome','#lFone','#lCont','#lCid','#lNota'].forEach(id=>$(id).value='');$('#lExtra').innerHTML='';
+      document.querySelectorAll('#lRes .chip').forEach(x=>x.classList.remove('on'));L.res='';L.otica=null;$('#lMatch').innerHTML='';$('#lNovo').hidden=false;
+      await carregar();window.scrollTo(0,document.body.scrollHeight);
+    }catch(e){fail(e);$('#lOk').disabled=false}
+  };
+}
+async function rLancar(){
+  lInit();
+  $('#lOticas').innerHTML=oticas.map(o=>`<option value="${esc(o.nome+(o.cidade?' · '+o.cidade:''))}">`).join('');
+  lAchar();
+  const r=await sb.from('rep_registros').select('*').eq('rep_email',me.email).eq('dia',today());
+  const hj=(r.data||[]).sort((a,b)=>(b.criado_em||'').localeCompare(a.criado_em||''));
+  const CAN={whatsapp:'💬',visita:'🚗',ligacao:'📞'};
+  $('#lHoje').innerHTML=hj.length?`<p class="sub">${hj.length} contato${hj.length>1?'s':''} lançado${hj.length>1?'s':''} hoje.</p>`+hj.map(g=>{const o=oti(g.otica_id);return o?`<button class="card" data-ficha="${o.id}" style="width:100%;text-align:left;display:block">
+     <div class="row"><b class="sp">${CAN[g.canal]||''} ${esc(o.nome)}</b><span class="tag">${esc((RES[g.resultado]||{}).t||'')}</span></div>
+     <div class="note">${esc(g.nota||'')}</div></button>`:''}).join(''):'<p class="empty">Nada lançado hoje ainda.</p>';
+}
+
+
+/* ================= instalar no celular ================= */
+let pedidoInstalar=null;
+const instalado=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ehIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function mostraInstalar(){const ok=!instalado()&&(pedidoInstalar||ehIOS||/android/i.test(navigator.userAgent));['#bInstalar','#bInstalar2'].forEach(id=>{if($(id))$(id).hidden=!ok})}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pedidoInstalar=e;mostraInstalar()});
+window.addEventListener('appinstalled',()=>{pedidoInstalar=null;mostraInstalar();toast('App instalado! Procure o ícone JMarcos na tela do celular.')});
+async function instalar(){
+  if(pedidoInstalar){pedidoInstalar.prompt();await pedidoInstalar.userChoice;pedidoInstalar=null;mostraInstalar();return}
+  open(ehIOS?`<h3>📲 Instalar no iPhone</h3><ol class="sub" style="line-height:1.9;padding-left:20px">
+     <li>Abra este app no <b>Safari</b>.</li><li>Toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima ⬆️).</li>
+     <li>Role e toque em <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>. Pronto, o ícone JMarcos aparece na tela.</li></ol>
+     <button class="btn gold wide" data-close>Entendi</button>`
+   :`<h3>📲 Instalar no Android</h3><ol class="sub" style="line-height:1.9;padding-left:20px">
+     <li>Abra este app no <b>Chrome</b>.</li><li>Toque nos <b>3 pontinhos</b> ⋮ no canto de cima.</li>
+     <li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>Confirme. Pronto, o ícone JMarcos aparece na tela.</li></ol>
+     <button class="btn gold wide" data-close>Entendi</button>`);
+}
+['#bInstalar','#bInstalar2'].forEach(id=>{if($(id))$(id).onclick=instalar});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+mostraInstalar();
 
 /* ================= eventos ================= */
 document.addEventListener('click',async e=>{
