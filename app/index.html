@@ -47,6 +47,12 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .chip.on{background:var(--gold);color:#1a1408;border-color:var(--gold);font-weight:600}
 .tag{display:inline-block;font-size:12.5px;border-radius:10px;padding:2px 8px;background:#2a2417;color:var(--gold2);white-space:nowrap}
 .tag.late{background:var(--lateb);color:var(--late)}.tag.ok{background:#1c2a1f;color:var(--ok)}
+.click{cursor:pointer}.click:active{border-color:var(--gold)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}
+.cal .h{font-size:11.5px;color:var(--mute);text-align:center;padding:4px 0}
+.cal button{min-height:58px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px}
+.cal button.out{opacity:.35}.cal button.hj{border-color:var(--gold2);color:var(--gold2)}
+.cal .n{font-size:11px;border-radius:9px;padding:0 6px;background:#2a2417;color:var(--gold2)}.cal .n.late{background:var(--lateb);color:var(--late)}
 .alert{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px}
 .day{font-family:Marcellus,serif;font-size:21px;color:var(--gold);line-height:1;padding-top:2px}
 .late .day{color:var(--late)}
@@ -129,8 +135,8 @@ table.t td.n,table.t th.n{text-align:right;white-space:nowrap}
   </section>
 
   <section class="view" id="v-lancar">
-    <h1>Lançar contato de hoje</h1>
-    <p class="sub">Falou com uma ótica ou visitou? Lance aqui. O app guarda o que foi dito e marca o próximo retorno.</p>
+    <h1>Lançar contato / ótica nova</h1>
+    <p class="sub">Falou com uma ótica ou visitou? Lance aqui. Ótica nova também entra por aqui, já com o registro desse primeiro contato. O app guarda o que foi dito e marca o próximo retorno.</p>
     <label class="f">Como foi</label><div class="chips" id="lCanal"><button class="chip on" data-v="whatsapp">💬 WhatsApp</button><button class="chip" data-v="visita">🚗 Visita</button><button class="chip" data-v="ligacao">📞 Ligação</button></div>
     <label class="f" for="lNome">Nome da ótica</label><input type="text" id="lNome" list="lOticas" autocomplete="off" placeholder="Ex.: Ótica Visão">
     <datalist id="lOticas"></datalist>
@@ -140,6 +146,7 @@ table.t td.n,table.t th.n{text-align:right;white-space:nowrap}
       <div class="row"><div class="sp"><label class="f" for="lCont">Nome do contato</label><input type="text" id="lCont"></div><div class="sp"><label class="f" for="lCid">Cidade</label><input type="text" id="lCid"></div></div>
       <label class="f">De onde veio</label><div class="chips" id="lOrig"><button class="chip on" data-v="prospeccao">🎯 Nós chamamos</button><button class="chip" data-v="instagram">📱 Instagram ou Facebook</button><button class="chip" data-v="cliente_antigo">🤝 Cliente antigo</button><button class="chip" data-v="indicacao">🙌 Indicação</button></div>
     </div>
+    <label class="f">Interesse (pode marcar mais de um)</label><div class="chips" id="lInt"></div>
     <label class="f">Como terminou</label><div class="chips" id="lRes"></div>
     <div id="lExtra"></div>
     <label class="f" for="lNota">Feedback do contato</label><textarea id="lNota" placeholder="O que a ótica falou? Ex.: gostou da Private Collection, o sócio decide, quer expor antes do Natal"></textarea>
@@ -202,11 +209,18 @@ const DIAS=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const longo=s=>{const d=parse(s);return DIAS[d.getDay()]+', '+d.getDate()+' de '+MESES[d.getMonth()]};
 const firstBiz=(y,m)=>{const d=new Date(y,m,1);while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()+1);return ymd(d)};
+const FERIADOS=['01-01','04-21','05-01','09-07','10-12','11-02','11-15','11-20','12-25']; /* feriados nacionais fixos */
+const isBiz=d=>d.getDay()!==0&&d.getDay()!==6&&!FERIADOS.includes(pad(d.getMonth()+1)+'-'+pad(d.getDate()));
+const addBiz=(n,base)=>{const d=parse(base||today());let k=0;while(k<n){d.setDate(d.getDate()+1);if(isBiz(d))k++}return ymd(d)};
+/* dia útil de número n no mês (n=6 = logo após o 5º dia útil) */
+const nthBiz=(y,m,n)=>{const d=new Date(y,m,1);let k=isBiz(d)?1:0;while(k<n){d.setDate(d.getDate()+1);if(isBiz(d))k++}return ymd(d)};
 const weekStart=()=>{const d=parse(today());d.setDate(d.getDate()-((d.getDay()+6)%7));return ymd(d)};
 const digits=s=>String(s||'').replace(/\D/g,'');
 const waLink=(fone,txt)=>{let n=digits(fone);if(!n)return'';if(n.length<=11)n='55'+n;return'https://wa.me/'+n+(txt?'?text='+encodeURIComponent(txt):'')};
 
-/* ================= regras de alerta (aprovadas 04/12/2026) ================= */
+/* ================= regras de alerta (aprovadas 04/12/2026, ajustadas 08/12/2026) =================
+   catálogo/preço: 3 dias · mês que vem: logo após o 5º dia útil do mês seguinte · vai pensar: 5 dias úteis
+   agora não: 30 dias · visita: véspera + dia · vendeu/reposição: 20/40/60 dias */
 const TIPO={
   abertura:{e:'📲',t:'Primeiro contato'},
   catalogo3:{e:'📒',t:'Catálogo sem resposta · 3 dias',m:'m4a'},
@@ -226,9 +240,9 @@ const ABERTURA={instagram:'m1',prospeccao:'m2',cliente_antigo:'m3'};
 const ORIGEM={instagram:'Instagram ou Facebook',prospeccao:'Prospecção (nós chamamos)',cliente_antigo:'Cliente antigo RH Luxo',lista:'Lista de 04/12',indicacao:'Indicação'};
 const RES={
   catalogo:{e:'📒',t:'Mandei catálogo ou preço',st:'Catálogo enviado'},
-  semresp:{e:'📭',t:'Não respondeu',st:'Sem resposta'},
-  conversa:{e:'💬',t:'Respondeu, conversa seguindo',st:'Em conversa'},
-  mes:{e:'📅',t:'Pediu para falar em outro mês',st:'Retorno marcado'},
+  semresp:{e:'📭',t:'Não respondeu',st:'Sem resposta',oculto:true},
+  conversa:{e:'💬',t:'Respondeu, conversa seguindo',st:'Em conversa',oculto:true},
+  mes:{e:'📅',t:'Pediu para falar no mês que vem',st:'Retorno marcado'},
   visita:{e:'🚗',t:'Pediu visita',st:'Visita marcada'},
   pensar:{e:'🤔',t:'Vai pensar',st:'Vai pensar'},
   agoranao:{e:'🙅',t:'Agora não',st:'Agora não'},
@@ -236,6 +250,8 @@ const RES={
   reposicao:{e:'🔁',t:'Fez reposição',st:'Cliente'},
   outro:{e:'📝',t:'Outro (marcar data)',st:''}
 };
+const INTERESSE=[['private','✨ Coleção autoral (Private Collection)'],['salvatore','SALVATORE'],['rhluxo','RH LUXO'],['rhkids','RH KIDS']];
+const RES_OPC=()=>Object.entries(RES).filter(([,r])=>!r.oculto);
 const STATUS_ORD=['Novo','Sem resposta','Catálogo enviado','Em conversa','Vai pensar','Visita marcada','Retorno marcado','Agora não','Cliente'];
 
 /* gera os alertas de um resultado. ctx = alerta que está sendo concluído (ou null) */
@@ -251,10 +267,10 @@ function proximos(res,ctx,extra){
     else if(t==='pos20'||t==='pos40'||t==='pos60'||t==='pensar'||t==='visita_vespera')a.push({tipo:t,data:add(3,H),base:ctx.base});
     else a.push({tipo:'catalogo3',data:add(3,H),base:H,nota:'Sem resposta à abertura'});
   }
-  else if(res==='mes'){const[y,m]=extra.mes.split('-').map(Number);a.push({tipo:'mes',data:firstBiz(y,m-1)})}
+  else if(res==='mes'){const d=parse(H);a.push({tipo:'mes',data:nthBiz(d.getFullYear(),d.getMonth()+1,6)})}
   else if(res==='visita'){const v=extra.data;const vv=add(-1,v);if(vv>H)a.push({tipo:'visita_vespera',data:vv});a.push({tipo:'visita',data:v})}
-  else if(res==='pensar')a.push({tipo:'pensar',data:add(3,H)});
-  else if(res==='agoranao')a.push({tipo:'novidades',data:add(45,H)});
+  else if(res==='pensar')a.push({tipo:'pensar',data:addBiz(5,H)});
+  else if(res==='agoranao')a.push({tipo:'novidades',data:add(30,H)});
   else if(res==='vendeu'||res==='reposicao'){a.push({tipo:'pos20',data:add(20,H),base:H},{tipo:'pos40',data:add(40,H),base:H},{tipo:'pos60',data:add(60,H),base:H})}
   else if(res==='conversa'||res==='outro')a.push({tipo:'tarefa',data:extra.data,nota:extra.oque||''});
   return a;
@@ -350,31 +366,72 @@ function render(){
   document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
   ({hoje:rHoje,lancar:rLancar,clientes:rCli,dicas:rDicas,metas:rMetas})[v]();
 }
-function minhas(list){return isAdmin()&&verTodos?list:list.filter(a=>a.rep_email===me.email||!a.rep_email)}
+function minhas(list){return verTodos?list:list.filter(a=>a.rep_email===me.email||!a.rep_email)}
 let verTodos=false;
 function alertCard(a){
   const o=oti(a.otica_id);if(!o)return'';const T=TIPO[a.tipo]||TIPO.tarefa;const late=a.data<today();
   const m=msgDo(a);const wa=o.fone?waLink(o.fone,m?m.txt:''):'';
-  return`<div class="card alert ${late?'late':''}">
+  return`<div class="card alert click ${late?'late':''}" data-ficha="${o.id}" data-al="${a.id}" role="button" tabindex="0" aria-label="Abrir ${esc(o.nome)}">
    <div class="day">${br(a.data)}<small>${late?'atrasado':(a.data===today()?'hoje':DIAS[parse(a.data).getDay()].slice(0,3))}</small></div>
    <div><div class="what">${T.e} ${esc(T.t)}</div>
     <div><b>${esc(o.nome)}</b> <span class="sub">· ${esc(o.contato||'sem contato')} · ${esc(o.cidade||'')}</span></div>
     ${a.nota?`<div class="note">${esc(a.nota)}</div>`:''}
-    ${isAdmin()&&verTodos&&a.rep_email&&a.rep_email!==me.email?`<div class="sub">Responsável: ${esc(nomeDe(a.rep_email))}</div>`:''}
+    ${verTodos&&a.rep_email&&a.rep_email!==me.email?`<div class="sub">Responsável: ${esc(nomeDe(a.rep_email))}</div>`:''}
     <div class="row" style="margin-top:8px">${m?`<button class="btn gold sm" data-msg="${a.id}">💬 Mensagem</button>`:''}${wa?`<a class="btn sm" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>`:''}
-     <button class="btn sm" data-feito="${a.id}">✅ Feito</button><button class="btn sm ghost" data-ficha="${o.id}">Ficha</button></div></div></div>`;
+     <button class="btn sm" data-feito="${a.id}">✅ Feito</button></div></div></div>`;
 }
+let modoHoje='lista',calMes=null;
 function rHoje(){
   const H=today();$('#hojeTit').textContent='Hoje, '+longo(H);
   const lst=minhas(alertas);
   const late=lst.filter(a=>a.data<H),hj=lst.filter(a=>a.data===H),prox=lst.filter(a=>a.data>H&&a.data<=add(7,H));
   $('#hojeSub').textContent=late.length?`${late.length} atrasado${late.length>1?'s':''} e ${hj.length} para hoje.`:(hj.length?`${hj.length} retorno${hj.length>1?'s':''} para hoje.`:'Nenhum retorno para hoje.');
-  const k=metas(me.email);
-  $('#hojeKpis').innerHTML=kpiHtml(k);
-  $('#hojeList').innerHTML=(isAdmin()?`<div class="chips"><button class="chip ${verTodos?'':'on'}" data-ver="0">Só os meus</button><button class="chip ${verTodos?'on':''}" data-ver="1">Equipe toda</button></div>`:'')+
-   (late.length?`<h2 style="color:var(--late)">Atrasados</h2>${late.map(alertCard).join('')}`:'')+
+  $('#hojeKpis').innerHTML=kpiHtml(metas(me.email));
+  const topo=`<div class="chips"><button class="chip ${verTodos?'':'on'}" data-ver="0">👤 Meus</button><button class="chip ${verTodos?'on':''}" data-ver="1">👥 Equipe</button>
+    <span style="flex:1"></span><button class="chip ${modoHoje==='lista'?'on':''}" data-cal="lista">📋 Lista</button><button class="chip ${modoHoje==='mes'?'on':''}" data-cal="mes">📅 Mês</button></div>`;
+  if(modoHoje==='mes'){$('#hojeList').innerHTML=topo+calHtml(lst);return}
+  $('#hojeList').innerHTML=topo+
+   (late.length?`<h2 style="color:var(--late)">Atrasados${verTodos?' da equipe':''}</h2>${late.map(alertCard).join('')}`:'')+
    `<h2>Para hoje</h2>${hj.length?hj.map(alertCard).join(''):'<p class="empty">Nada para hoje. Que tal prospectar óticas novas? 🎯</p>'}`+
-   (prox.length?`<h2>Próximos 7 dias</h2>${prox.map(alertCard).join('')}`:'');
+   (prox.length?`<h2>Próximos 7 dias</h2>${prox.map(alertCard).join('')}`:'')+
+   `<p class="sub" style="margin-top:10px">Toque na ótica para abrir a ficha e registrar o contato.</p>`;
+}
+/* calendário do mês: cada dia mostra quantas tarefas tem; tocar abre o dia */
+function calHtml(lst){
+  const H=today();if(!calMes)calMes=H.slice(0,7);
+  const[y,m]=calMes.split('-').map(Number);const first=new Date(y,m-1,1);
+  const ini=new Date(first);ini.setDate(1-((first.getDay()+6)%7));
+  const porDia={};lst.forEach(a=>(porDia[a.data]=porDia[a.data]||[]).push(a));
+  let h=`<div class="row" style="margin-top:14px"><button class="btn sm ghost" data-cal="prev" aria-label="Mês anterior">‹</button><h2 class="sp" style="margin:0;text-align:center">${MESES[m-1][0].toUpperCase()+MESES[m-1].slice(1)} ${y}</h2><button class="btn sm ghost" data-cal="next" aria-label="Próximo mês">›</button></div>
+   <div class="cal">${['seg','ter','qua','qui','sex','sáb','dom'].map(x=>`<div class="h">${x}</div>`).join('')}`;
+  const d=new Date(ini);
+  for(let i=0;i<42;i++){const k=ymd(d),n=(porDia[k]||[]).length;
+    h+=`<button data-dia="${k}" class="${d.getMonth()!==m-1?'out':''} ${k===H?'hj':''}" aria-label="${d.getDate()} de ${MESES[d.getMonth()]}, ${n} tarefa${n===1?'':'s'}">${d.getDate()}${n?`<span class="n ${k<H?'late':''}">${n}</span>`:''}</button>`;
+    d.setDate(d.getDate()+1);if(i>=34&&d.getMonth()!==m-1&&d.getDay()===1)break}
+  return h+`</div><p class="sub" style="margin-top:10px">Toque num dia para ver as tarefas e adicionar uma nova.</p>`;
+}
+function diaCal(k){
+  const lst=minhas(alertas).filter(a=>a.data===k);
+  open(`<h3>${longo(k)[0].toUpperCase()+longo(k).slice(1)}</h3><p class="sub">${lst.length?lst.length+' tarefa'+(lst.length>1?'s':''):'Nenhuma tarefa neste dia.'}</p>
+   ${lst.map(alertCard).join('')}
+   <button class="btn gold wide" style="margin-top:8px" data-novatarefa="${k}">+ Nova tarefa neste dia</button>
+   <button class="btn ghost wide" style="margin-top:8px" data-close>Fechar</button>`);
+}
+function novaTarefa(k,oid){
+  open(`<h3>Nova tarefa · ${br(k)}</h3>
+   <label class="f" for="tOt">Ótica</label><input type="text" id="tOt" list="tOts" autocomplete="off" placeholder="Comece a digitar o nome" value="${oid?esc(oti(oid).nome+(oti(oid).cidade?' · '+oti(oid).cidade:'')):''}">
+   <datalist id="tOts">${oticas.map(o=>`<option value="${esc(o.nome+(o.cidade?' · '+o.cidade:''))}">`).join('')}</datalist>
+   <label class="f" for="tTipo">O que fazer</label><select id="tTipo"><option value="tarefa">📝 Tarefa</option><option value="visita">🚗 Visita</option><option value="mes">📅 Retorno combinado</option><option value="novidades">✨ Mandar novidades</option></select>
+   <label class="f" for="tData">Dia</label><input type="date" id="tData" value="${k}">
+   <label class="f" for="tNota">Detalhe</label><input type="text" id="tNota" placeholder="Ex.: levar mostruário RH Kids">
+   <p class="err" id="tErr"></p>
+   <div class="row" style="margin-top:12px"><button class="btn gold sp" id="tOk">Salvar tarefa</button><button class="btn ghost" data-close>Cancelar</button></div>`);
+  $('#tOk').onclick=()=>{const v=$('#tOt').value.trim().toLowerCase();
+    const o=oticas.find(x=>(x.nome+(x.cidade?' · '+x.cidade:'')).toLowerCase()===v)||oticas.find(x=>x.nome.toLowerCase()===v);
+    if(!o){$('#tErr').textContent='Escolha uma ótica da lista. Ótica nova? Cadastre na aba Lançar.';return}
+    const data=$('#tData').value;if(!data)return;
+    sb.lote([['set','rep_alertas',sb.novoId('rep_alertas'),{otica_id:o.id,tipo:$('#tTipo').value,data,base:null,nota:$('#tNota').value.trim()||null,feito:false,feito_em:null,resultado:null,rep_email:o.rep_email||me.email}]]).catch(fail);
+    close();toast('Tarefa marcada para '+br(data)+'.');};
 }
 function statusCount(){const c={};oticas.forEach(o=>c[o.status||'Novo']=(c[o.status||'Novo']||0)+1);return c}
 function rCli(){
@@ -442,7 +499,7 @@ function registrar(oid,alertaId){
   const o=oti(oid);const ctx=alertaId?alertas.find(a=>a.id===alertaId):null;
   open(`<h3>Registrar · ${esc(o.nome)}</h3>${ctx?`<p class="sub">${TIPO[ctx.tipo].e} ${esc(TIPO[ctx.tipo].t)}</p>`:''}
    <label class="f">Como foi</label><div class="chips" id="rCanal">${[['whatsapp','💬 WhatsApp'],['visita','🚗 Visita'],['ligacao','📞 Ligação']].map((c,i)=>`<button class="chip ${i?'':'on'}" data-v="${c[0]}">${c[1]}</button>`).join('')}</div>
-   <label class="f">O que aconteceu</label><div class="chips" id="rRes">${Object.entries(RES).map(([k,r])=>`<button class="chip" data-v="${k}">${r.e} ${esc(r.t)}</button>`).join('')}</div>
+   <label class="f">O que aconteceu</label><div class="chips" id="rRes">${RES_OPC().map(([k,r])=>`<button class="chip" data-v="${k}">${r.e} ${esc(r.t)}</button>`).join('')}</div>
    <div id="rExtra"></div>
    <label class="f" for="rNota">O que foi dito (para lembrar na próxima conversa)</label><textarea id="rNota" placeholder="Ex.: gostou dos modelos tartaruga, o sócio decide, quer expor antes do Natal"></textarea>
    <p class="sub" id="rPrev" style="margin-top:10px"></p>
@@ -455,7 +512,6 @@ function registrar(oid,alertaId){
     $('#rPrev').innerHTML=ok&&p.length?'O app vai avisar: '+p.map(x=>`${TIPO[x.tipo].e} ${br(x.data)}`).join(' · '):'';$('#rOk').disabled=!ok};
   pick('#rCanal',v=>canal=v);
   pick('#rRes',v=>{res=v;let h='';
-    if(v==='mes')h=`<label class="f" for="rMes">Qual mês?</label><select id="rMes">${mesesOpts()}</select>`;
     if(v==='visita')h=`<label class="f" for="rData">Dia da visita</label><input type="date" id="rData" value="${add(7)}">`;
     if(v==='conversa'||v==='outro')h=`<label class="f" for="rData">Quando falar de novo</label><input type="date" id="rData" value="${add(2)}"><label class="f" for="rOque">O que fazer</label><input type="text" id="rOque" placeholder="Ex.: mandar fotos de solar feminino">`;
     $('#rExtra').innerHTML=h;panel.querySelectorAll('#rExtra input,#rExtra select').forEach(x=>x.addEventListener('input',prev));prev()});
@@ -466,43 +522,28 @@ function registrar(oid,alertaId){
     }catch(e){fail(e);$('#rOk').disabled=false}
   };
 }
-async function ficha(id){
-  const o=oti(id);
+async function ficha(id,alId){
+  const o=oti(id);const al=alId?alertas.find(a=>a.id===alId):null;
   const[r,a]=await Promise.all([sb.from('rep_registros').select('*').eq('otica_id',id).order('criado_em',{ascending:false}),sb.from('rep_alertas').select('*').eq('otica_id',id).eq('feito',false).order('data')]);
   const hist=r.data||[],fut=a.data||[];
   open(`<div class="row"><h3 class="sp">${esc(o.nome)}</h3><span class="tag">${esc(o.status||'Novo')}</span></div>
    <p class="sub">${esc(ORIGEM[o.origem]||'')} · responsável ${esc(nomeDe(o.rep_email))}</p>
+   ${al?`<div class="match" style="margin:10px 0"><b>${TIPO[al.tipo].e} ${esc(TIPO[al.tipo].t)}</b> · ${br(al.data)}${al.nota?'<br>'+esc(al.nota):''}${o.ultima_nota?`<br><span class="sub">Última conversa: ${esc(o.ultima_nota)}</span>`:''}</div>`:''}
+   <button class="btn gold wide" data-reg="${id}" ${al?`data-al="${al.id}"`:''}>✍️ Registrar o contato de agora</button>
    <label class="f" for="fNome">Nome da ótica</label><input type="text" id="fNome" value="${esc(o.nome)}">
    <div class="row"><div class="sp"><label class="f" for="fCont">Contato</label><input type="text" id="fCont" value="${esc(o.contato)}"></div><div class="sp"><label class="f" for="fCid">Cidade</label><input type="text" id="fCid" value="${esc(o.cidade)}"></div></div>
    <div class="row"><div class="sp"><label class="f" for="fFone">WhatsApp com DDD</label><input type="tel" id="fFone" value="${esc(o.fone)}"></div><div class="sp"><label class="f" for="fInsta">Instagram</label><input type="text" id="fInsta" value="${esc(o.instagram)}"></div></div>
    ${isAdmin()?`<label class="f" for="fRep">Responsável</label><select id="fRep">${membros.map(m=>`<option value="${esc(m.email)}" ${m.email===o.rep_email?'selected':''}>${esc(m.nome||m.email)}</option>`).join('')}</select>`:''}
-   <div class="row" style="margin-top:12px"><button class="btn sp" id="fSalvar">Salvar dados</button><button class="btn gold sp" data-reg="${id}">Registrar contato</button></div>
+   <label class="f">Interesse</label><div class="chips" id="fInt">${INTERESSE.map(([k,t])=>`<button class="chip ${(o.interesse||[]).includes(k)?'on':''}" data-v="${k}">${t}</button>`).join('')}</div>
+   <div class="row" style="margin-top:12px"><button class="btn sp" id="fSalvar">Salvar dados</button><button class="btn ghost sp" data-novatarefa="${today()}" data-ot="${id}">+ Tarefa</button></div>
    <h3 style="margin:20px 0 8px">Próximos retornos</h3>${fut.length?fut.map(x=>`<div class="row" style="margin:6px 0"><span class="tag ${x.data<today()?'late':''}">${br(x.data)}</span><span class="sp">${TIPO[x.tipo].e} ${esc(TIPO[x.tipo].t)}${x.nota?' · '+esc(x.nota):''}</span><button class="btn sm ghost" data-delal="${x.id}" aria-label="Cancelar retorno">✕</button></div>`).join(''):'<p class="sub" style="color:var(--late)">Nenhum retorno marcado.</p>'}
    <h3 style="margin:20px 0 10px">Histórico</h3>${hist.length?`<div class="hist">${hist.map(h=>`<div class="hi"><div class="m">${br(ymd(new Date(h.criado_em)))} · ${esc(h.canal)} · ${esc(nomeDe(h.rep_email))}</div>${RES[h.resultado]?RES[h.resultado].e+' ':''}${esc(h.nota)}</div>`).join('')}</div>`:'<p class="sub">Ainda sem registros.</p>'}
    <button class="btn ghost wide" style="margin-top:6px" data-close>Fechar</button>`);
-  $('#fSalvar').onclick=async()=>{const u={nome:$('#fNome').value.trim()||o.nome,contato:$('#fCont').value.trim(),cidade:$('#fCid').value.trim(),fone:$('#fFone').value.trim(),instagram:$('#fInsta').value.trim()};if($('#fRep'))u.rep_email=$('#fRep').value;
+  panel.querySelector('#fInt').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)b.classList.toggle('on')});
+  $('#fSalvar').onclick=async()=>{const u={interesse:[...panel.querySelectorAll('#fInt .chip.on')].map(x=>x.dataset.v),nome:$('#fNome').value.trim()||o.nome,contato:$('#fCont').value.trim(),cidade:$('#fCid').value.trim(),fone:$('#fFone').value.trim(),instagram:$('#fInsta').value.trim()};if($('#fRep'))u.rep_email=$('#fRep').value;
     const r=await sb.from('rep_oticas').update(u).eq('id',id);if(r.error)return fail(r.error);
     if(u.rep_email&&u.rep_email!==o.rep_email)await sb.from('rep_alertas').update({rep_email:u.rep_email}).eq('otica_id',id).eq('feito',false);
     toast('Dados salvos.');await carregar();ficha(id)};
-}
-function nova(){
-  open(`<h3>Nova ótica</h3>
-   <label class="f">De onde veio</label><div class="chips" id="nOrig">${[['instagram','📱 Instagram ou Facebook'],['prospeccao','🎯 Nós chamamos (prospecção)'],['cliente_antigo','🤝 Cliente antigo RH Luxo'],['indicacao','🙌 Indicação']].map((c,i)=>`<button class="chip ${i?'':'on'}" data-v="${c[0]}">${c[1]}</button>`).join('')}</div>
-   <label class="f" for="nNome">Nome da ótica</label><input type="text" id="nNome">
-   <div class="row"><div class="sp"><label class="f" for="nCont">Contato</label><input type="text" id="nCont"></div><div class="sp"><label class="f" for="nCid">Cidade</label><input type="text" id="nCid"></div></div>
-   <label class="f" for="nFone">WhatsApp com DDD</label><input type="tel" id="nFone" placeholder="21 99999-9999">
-   <p class="sub" style="margin-top:10px">Ótica nova de Instagram, prospecção ou indicação conta na meta de 10 por semana. O app já marca o primeiro contato para hoje.</p>
-   <div class="row" style="margin-top:12px"><button class="btn gold sp" id="nOk">Salvar</button><button class="btn ghost" data-close>Cancelar</button></div>`);
-  let orig='instagram';
-  panel.querySelector('#nOrig').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;panel.querySelectorAll('#nOrig .chip').forEach(x=>x.classList.toggle('on',x===b));orig=b.dataset.v});
-  $('#nOk').onclick=async()=>{const nome=$('#nNome').value.trim();if(!nome){$('#nNome').focus();return}
-    $('#nOk').disabled=true;
-    const fone=$('#nFone').value.trim();
-    if(fone){const dup=oticas.find(o=>digits(o.fone)&&digits(o.fone).slice(-8)===digits(fone).slice(-8));if(dup&&!confirmDup){confirmDup=true;$('#nOk').disabled=false;toast(`Esse WhatsApp já é da ${dup.nome}. Toque em Salvar de novo para criar mesmo assim.`);return}}
-    const r=await sb.from('rep_oticas').insert({nome,contato:$('#nCont').value.trim(),cidade:$('#nCid').value.trim(),fone,origem:orig,status:'Novo',rep_email:me.email,criado_por:me.email}).select().single();
-    if(r.error){$('#nOk').disabled=false;return fail(r.error)}
-    const r2=await sb.from('rep_alertas').insert({otica_id:r.data.id,tipo:'abertura',data:today(),rep_email:me.email});if(r2.error)fail(r2.error);
-    confirmDup=false;close();toast('Ótica salva. Primeiro contato marcado para hoje.');await carregar()};
 }
 let confirmDup=false;
 function editDica(id){const d=id==='nova'?{titulo:'',texto:'',ordem:(dicas.length?Math.max(...dicas.map(x=>x.ordem||0)):0)+1}:dicas.find(x=>x.id===id);
@@ -559,11 +600,12 @@ function lPrev(){
 }
 function lInit(){
   if(L.pronto)return;L.pronto=true;
-  $('#lRes').innerHTML=Object.entries(RES).filter(([k])=>k!=='semresp').map(([k,r])=>`<button class="chip" data-v="${k}">${r.e} ${esc(r.t)}</button>`).join('');
+  $('#lInt').innerHTML=INTERESSE.map(([k,t])=>`<button class="chip" data-v="${k}">${t}</button>`).join('');
+  $('#lInt').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)b.classList.toggle('on')});
+  $('#lRes').innerHTML=RES_OPC().map(([k,r])=>`<button class="chip" data-v="${k}">${r.e} ${esc(r.t)}</button>`).join('');
   const pick=(box,fn)=>$(box).addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;document.querySelectorAll(box+' .chip').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.v)});
   pick('#lCanal',v=>L.canal=v);pick('#lOrig',v=>L.orig=v);
   pick('#lRes',v=>{L.res=v;let h='';
-    if(v==='mes')h=`<label class="f" for="lMes">Qual mês?</label><select id="lMes">${mesesOpts()}</select>`;
     if(v==='visita')h=`<label class="f" for="lData">Dia da visita</label><input type="date" id="lData" value="${add(7)}">`;
     if(v==='conversa'||v==='outro')h=`<label class="f" for="lData">Quando falar de novo</label><input type="date" id="lData" value="${add(2)}"><label class="f" for="lOque">O que fazer</label><input type="text" id="lOque" placeholder="Ex.: mandar fotos de solar feminino">`;
     $('#lExtra').innerHTML=h;document.querySelectorAll('#lExtra input,#lExtra select').forEach(x=>x.addEventListener('input',lPrev));lPrev()});
@@ -571,14 +613,14 @@ function lInit(){
   $('#lOk').onclick=async()=>{
     const nome=$('#lNome').value.trim();if(!nome||!L.res)return;$('#lOk').disabled=true;
     try{
-      let o=L.otica;const fone=$('#lFone').value.trim();const antes=[];
+      let o=L.otica;const fone=$('#lFone').value.trim();const antes=[];const inte=[...document.querySelectorAll('#lInt .chip.on')].map(x=>x.dataset.v);
       if(!o){
-        const id=sb.novoId('rep_oticas');o={id,nome,contato:$('#lCont').value.trim(),cidade:$('#lCid').value.trim(),fone,origem:L.orig,status:'Novo',rep_email:me.email,criado_por:me.email,criado_em:new Date().toISOString()};
+        const id=sb.novoId('rep_oticas');o={id,nome,contato:$('#lCont').value.trim(),cidade:$('#lCid').value.trim(),fone,origem:L.orig,interesse:inte,status:'Novo',rep_email:me.email,criado_por:me.email,criado_em:new Date().toISOString()};
         const{id:_,...dados}=o;antes.push(['set','rep_oticas',id,dados]);
-      }else if(fone&&!o.fone){antes.push(['update','rep_oticas',o.id,{fone}]);o={...o,fone}}
+      }else{const u={};if(fone&&!o.fone)u.fone=fone;if(inte.length)u.interesse=[...new Set([...(o.interesse||[]),...inte])];if(Object.keys(u).length){antes.push(['update','rep_oticas',o.id,u]);o={...o,...u}}}
       const novos=salvarContato(o,lCtx(),L.canal,L.res,$('#lNota').value.trim(),lExtra(),antes);
       toast(novos.length?'Contato salvo. Próximo retorno: '+br(novos[0].data):'Contato salvo.');
-      ['#lNome','#lFone','#lCont','#lCid','#lNota'].forEach(id=>$(id).value='');$('#lExtra').innerHTML='';
+      ['#lNome','#lFone','#lCont','#lCid','#lNota'].forEach(id=>$(id).value='');$('#lExtra').innerHTML='';document.querySelectorAll('#lInt .chip').forEach(x=>x.classList.remove('on'));
       document.querySelectorAll('#lRes .chip').forEach(x=>x.classList.remove('on'));L.res='';L.otica=null;$('#lMatch').innerHTML='';$('#lNovo').hidden=false;
       await carregar();window.scrollTo(0,document.body.scrollHeight);
     }catch(e){fail(e);$('#lOk').disabled=false}
@@ -620,12 +662,16 @@ mostraInstalar();
 
 /* ================= eventos ================= */
 document.addEventListener('click',async e=>{
-  const b=e.target.closest('button,[data-ficha]');if(!b)return;const d=b.dataset;
+  if(e.target.closest('a'))return;
+  const b=e.target.closest('button,[data-ficha],[data-dia]');if(!b)return;const d=b.dataset;
   if(d.close!==undefined)return close();
   if(d.msg)return showMsg(d.msg);
   if(d.feito){const a=alertas.find(x=>x.id===d.feito);return registrar(a.otica_id,a.id)}
-  if(d.ficha)return ficha(d.ficha);
-  if(d.reg)return registrar(d.reg,null);
+  if(d.ficha)return ficha(d.ficha,d.al||null);
+  if(d.dia)return diaCal(d.dia);
+  if(d.cal){calMes=d.cal==='0'?null:calMes;if(d.cal==='prev'||d.cal==='next'){const x=parse(calMes+'-01');x.setMonth(x.getMonth()+(d.cal==='next'?1:-1));calMes=ymd(x).slice(0,7)}if(d.cal==='mes')modoHoje='mes';if(d.cal==='lista')modoHoje='lista';return rHoje()}
+  if(d.novatarefa)return novaTarefa(d.novatarefa,d.ot||null);
+  if(d.reg)return registrar(d.reg,d.al||null);
   if(d.fs){fS=d.fs;return rCli()}
   if(d.ver){verTodos=d.ver==='1';return rHoje()}
   if(d.editmsg)return editMsg(d.editmsg);
@@ -633,9 +679,10 @@ document.addEventListener('click',async e=>{
   if(d.delal){const r=await sb.from('rep_alertas').update({feito:true,feito_em:today(),resultado:'cancelado'}).eq('id',d.delal);if(r.error)return fail(r.error);const a=alertas.find(x=>x.id===d.delal);await carregar();return ficha(a.otica_id)}
   if(d.toggle){const m=membros.find(x=>x.email===d.toggle);const r=await sb.from('rep_membros').update({ativo:!m.ativo}).eq('email',m.email);if(r.error)return fail(r.error);await carregar();return menu()}
 });
-$('#bNova').onclick=nova;$('#bMenu').onclick=menu;
+$('#bNova').onclick=()=>{location.hash='#lancar'};$('#bMenu').onclick=menu;
 $('#busca').addEventListener('input',rCli);
 addEventListener('hashchange',render);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('[role=button][data-ficha],[data-dia]'))e.target.click()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me){carregar();render()}});
 boot();
 }
