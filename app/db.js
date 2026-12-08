@@ -110,6 +110,7 @@
       lote(ops){const b=fs.batch(),t=now();
         ops.forEach(([op,col,id,d])=>{const ref=fs.collection(col).doc(id);if(op==='set')b.set(ref,{...d,criado_em:d.criado_em||t});else b.update(ref,d)});
         return b.commit()},
+      async existe(t,id){return(await fs.collection(t).doc(id).get()).exists},
       async excluir(t,id){try{await fs.collection(t).doc(id).delete();return{error:null}}catch(error){return{error}}},
       auth:{
         getSession:()=>new Promise(res=>{const off=auth.onAuthStateChanged(u=>{off();res({data:{session:u?{user:norm(u)}:null}})})}),
