@@ -307,6 +307,7 @@ async function entrou(u){
   me=r.data;$('#meNome').textContent=me.nome||me.email;
   if(isAdmin()&&!localStorage.getItem('jm_carga')){try{const d=await fetch('seed.json').then(x=>x.json());if(await sb.carregaInicial(d))toast('Dados iniciais carregados: mensagens, dicas e 17 óticas.');localStorage.setItem('jm_carga','1')}catch(e){console.error(e)}}
   show('appView');await carregar();
+  aplicaAgenda();
 }
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();$('#lErr').textContent='';
   const{data,error}=await sb.auth.signInWithPassword({email:$('#lEmail').value.trim(),password:$('#lSenha').value});
@@ -659,6 +660,33 @@ async function instalar(){
 ['#bInstalar','#bInstalar2'].forEach(id=>{if($(id))$(id).onclick=instalar});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 mostraInstalar();
+
+
+/* Agenda de 08/12: coloca os retornos das 17 óticas da lista nas datas certas (roda uma vez só) */
+async function aplicaAgenda(){
+  try{
+    if(localStorage.getItem('jm_agenda0812'))return;
+    const d=await fetch('agenda.json').then(x=>x.json());
+    const marca='agenda-0812';
+    if(await sb.existe('rep_alertas',marca+'-feito')){localStorage.setItem('jm_agenda0812','1');return}
+    const H=today(),ops=[];
+    const norm=x=>String(x||'').toLowerCase().trim();
+    d.oticas.forEach((it,i)=>{
+      let o=oticas.find(x=>norm(x.nome)===norm(it.nome)&&norm(x.cidade)===norm(it.cidade))||(it.cidade?null:oticas.find(x=>norm(x.nome)===norm(it.nome)&&!x.cidade));
+      let oid;
+      if(o){oid=o.id;
+        alertas.filter(a=>a.otica_id===oid&&!a.feito).forEach(a=>ops.push(['update','rep_alertas',a.id,{feito:true,feito_em:H,resultado:'substituido'}]));
+        ops.push(['update','rep_oticas',oid,{status:it.status}]);
+      }else{oid=marca+'-ot'+i;
+        ops.push(['set','rep_oticas',oid,{nome:it.nome,cidade:it.cidade||'',contato:'',fone:'',origem:'lista',status:it.status,ultima_nota:'Lista de 04/12',rep_email:null,criado_por:me.email}])}
+      it.alertas.forEach((a,j)=>ops.push(['set','rep_alertas',marca+'-'+i+'-'+j,{otica_id:oid,tipo:a.tipo,data:a.data,base:a.base||null,nota:a.nota||null,feito:false,feito_em:null,resultado:null,rep_email:(o&&o.rep_email)||null}]));
+    });
+    ops.push(['set','rep_alertas',marca+'-feito',{otica_id:'-',tipo:'tarefa',data:'2000-01-01',feito:true,feito_em:H,resultado:'marcador',rep_email:'-'}]);
+    for(let i=0;i<ops.length;i+=400)await sb.lote(ops.slice(i,i+400));
+    localStorage.setItem('jm_agenda0812','1');
+    toast('Agenda atualizada: retornos de dezembro, janeiro e fevereiro nas datas certas.');
+  }catch(e){console.error(e)}
+}
 
 /* ================= eventos ================= */
 document.addEventListener('click',async e=>{

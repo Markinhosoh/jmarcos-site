@@ -1,0 +1,296 @@
+{
+ "versao": "agenda-0812",
+ "oticas": [
+  {
+   "nome": "Ótica 4 Kids",
+   "cidade": "Barra",
+   "status": "Catálogo enviado",
+   "alertas": [
+    {
+     "tipo": "catalogo3",
+     "data": "2026-12-07",
+     "base": "2026-12-04",
+     "nota": "Catálogo da RH KIDS enviado em 04/12"
+    },
+    {
+     "tipo": "catalogo7",
+     "data": "2026-12-11",
+     "base": "2026-12-04"
+    },
+    {
+     "tipo": "catalogo15",
+     "data": "2026-12-18",
+     "base": "2026-12-04"
+    }
+   ]
+  },
+  {
+   "nome": "Ótica Visual",
+   "cidade": "Volta Redonda",
+   "status": "Catálogo enviado",
+   "alertas": [
+    {
+     "tipo": "catalogo3",
+     "data": "2026-12-07",
+     "base": "2026-12-04",
+     "nota": null
+    },
+    {
+     "tipo": "catalogo7",
+     "data": "2026-12-11",
+     "base": "2026-12-04"
+    },
+    {
+     "tipo": "catalogo15",
+     "data": "2026-12-18",
+     "base": "2026-12-04"
+    }
+   ]
+  },
+  {
+   "nome": "Ótica Modelo",
+   "cidade": "Barra Mansa",
+   "status": "Catálogo enviado",
+   "alertas": [
+    {
+     "tipo": "catalogo3",
+     "data": "2026-12-07",
+     "base": "2026-12-04",
+     "nota": null
+    },
+    {
+     "tipo": "catalogo7",
+     "data": "2026-12-11",
+     "base": "2026-12-04"
+    },
+    {
+     "tipo": "catalogo15",
+     "data": "2026-12-18",
+     "base": "2026-12-04"
+    }
+   ]
+  },
+  {
+   "nome": "Ótica Labelle",
+   "cidade": "Rio das Ostras",
+   "status": "Catálogo enviado",
+   "alertas": [
+    {
+     "tipo": "catalogo3",
+     "data": "2026-12-07",
+     "base": "2026-12-04",
+     "nota": "Perguntar o nome do contato"
+    },
+    {
+     "tipo": "catalogo7",
+     "data": "2026-12-11",
+     "base": "2026-12-04"
+    },
+    {
+     "tipo": "catalogo15",
+     "data": "2026-12-18",
+     "base": "2026-12-04"
+    }
+   ]
+  },
+  {
+   "nome": "Ótica Brasil",
+   "cidade": "Macaé",
+   "status": "Catálogo enviado",
+   "alertas": [
+    {
+     "tipo": "catalogo3",
+     "data": "2026-12-07",
+     "base": "2026-12-04",
+     "nota": null
+    },
+    {
+     "tipo": "catalogo7",
+     "data": "2026-12-11",
+     "base": "2026-12-04"
+    },
+    {
+     "tipo": "catalogo15",
+     "data": "2026-12-18",
+     "base": "2026-12-04"
+    }
+   ]
+  },
+  {
+   "nome": "Ótica On Line",
+   "cidade": "Macaé",
+   "status": "Catálogo enviado",
+   "alertas": [
+    {
+     "tipo": "catalogo3",
+     "data": "2026-12-07",
+     "base": "2026-12-04",
+     "nota": null
+    },
+    {
+     "tipo": "catalogo7",
+     "data": "2026-12-11",
+     "base": "2026-12-04"
+    },
+    {
+     "tipo": "catalogo15",
+     "data": "2026-12-18",
+     "base": "2026-12-04"
+    }
+   ]
+  },
+  {
+   "nome": "Ótica Mercadão",
+   "cidade": "Itaocara",
+   "status": "Catálogo enviado",
+   "alertas": [
+    {
+     "tipo": "catalogo3",
+     "data": "2026-12-07",
+     "base": "2026-12-04",
+     "nota": null
+    },
+    {
+     "tipo": "catalogo7",
+     "data": "2026-12-11",
+     "base": "2026-12-04"
+    },
+    {
+     "tipo": "catalogo15",
+     "data": "2026-12-18",
+     "base": "2026-12-04"
+    }
+   ]
+  },
+  {
+   "nome": "Ótica Centro Ótico",
+   "cidade": "",
+   "status": "Catálogo enviado",
+   "alertas": [
+    {
+     "tipo": "catalogo3",
+     "data": "2026-12-07",
+     "base": "2026-12-04",
+     "nota": "Confirmar a cidade"
+    },
+    {
+     "tipo": "catalogo7",
+     "data": "2026-12-11",
+     "base": "2026-12-04"
+    },
+    {
+     "tipo": "catalogo15",
+     "data": "2026-12-18",
+     "base": "2026-12-04"
+    }
+   ]
+  },
+  {
+   "nome": "Ótica Conexão",
+   "cidade": "Rio das Ostras",
+   "status": "Vai pensar",
+   "alertas": [
+    {
+     "tipo": "pensar",
+     "data": "2026-12-07"
+    }
+   ]
+  },
+  {
+   "nome": "Ótica Esmeralda",
+   "cidade": "Valença",
+   "status": "Retorno marcado",
+   "alertas": [
+    {
+     "tipo": "mes",
+     "data": "2027-01-11",
+     "nota": "Pediu para falar em janeiro"
+    }
+   ]
+  },
+  {
+   "nome": "Ótica Especialista",
+   "cidade": "Cabo Frio",
+   "status": "Retorno marcado",
+   "alertas": [
+    {
+     "tipo": "mes",
+     "data": "2027-01-11",
+     "nota": "Pediu para falar em janeiro"
+    }
+   ]
+  },
+  {
+   "nome": "Ótica Visual",
+   "cidade": "Macaé",
+   "status": "Retorno marcado",
+   "alertas": [
+    {
+     "tipo": "mes",
+     "data": "2027-01-11",
+     "nota": "Pediu para falar em janeiro"
+    }
+   ]
+  },
+  {
+   "nome": "Ótica Clínica dos Olhos",
+   "cidade": "Campos",
+   "status": "Retorno marcado",
+   "alertas": [
+    {
+     "tipo": "mes",
+     "data": "2027-01-11",
+     "nota": "Pediu para falar em janeiro"
+    }
+   ]
+  },
+  {
+   "nome": "Ótica Lua",
+   "cidade": "Rio das Ostras",
+   "status": "Agora não",
+   "alertas": [
+    {
+     "tipo": "novidades",
+     "data": "2027-01-04",
+     "nota": "Disse agora não em 04/12"
+    }
+   ]
+  },
+  {
+   "nome": "Ótica Ver",
+   "cidade": "Natividade",
+   "status": "Agora não",
+   "alertas": [
+    {
+     "tipo": "novidades",
+     "data": "2027-01-04",
+     "nota": "Disse agora não em 04/12"
+    }
+   ]
+  },
+  {
+   "nome": "Ótica Cambuci",
+   "cidade": "Cambuci",
+   "status": "Agora não",
+   "alertas": [
+    {
+     "tipo": "novidades",
+     "data": "2027-01-04",
+     "nota": "Disse agora não em 04/12"
+    }
+   ]
+  },
+  {
+   "nome": "Ótica Avenida",
+   "cidade": "Volta Redonda",
+   "status": "Retorno marcado",
+   "alertas": [
+    {
+     "tipo": "mes",
+     "data": "2027-02-08",
+     "nota": "Pediu para falar em fevereiro"
+    }
+   ]
+  }
+ ]
+}
